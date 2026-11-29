@@ -52,6 +52,7 @@
 
 .print-tpl-modern__closing {
     margin-top: 12px;
+    margin-bottom: 14px;
     page-break-inside: avoid;
     break-inside: avoid;
     width: 100%;

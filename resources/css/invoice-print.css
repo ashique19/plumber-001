@@ -1426,8 +1426,8 @@
 }
 
 .print-credit-details {
-    margin-top: 14px;
-    margin-bottom: 8px;
+    margin-top: 28px;
+    margin-bottom: 12px;
     page-break-inside: avoid;
 }
 
@@ -1454,7 +1454,8 @@
 }
 
 .invoice-cash80__credit-details {
-    margin-top: 4px;
+    margin-top: 8px;
+    margin-bottom: 8px;
     font-size: 8.5pt;
 }
 
