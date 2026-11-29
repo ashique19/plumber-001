@@ -28,6 +28,15 @@ final class StandardInvoiceBuyerSnapshotRefresh
             return $payload;
         }
 
+        if (trim((string) ($payload['supply_date'] ?? '')) === '') {
+            $referenced = $invoice->referencedInvoice
+                ?? ($invoice->referenced_invoice_id ? Invoice::query()->find($invoice->referenced_invoice_id) : null);
+            $referencedSupply = trim((string) data_get($referenced?->payload, 'supply_date', ''));
+            $payload['supply_date'] = $referencedSupply !== ''
+                ? $referencedSupply
+                : ($invoice->issued_at ? $invoice->issued_at->copy()->timezone('Asia/Riyadh')->format('Y-m-d') : now('Asia/Riyadh')->format('Y-m-d'));
+        }
+
         $customer = self::resolveCustomer($invoice, $payload);
         if ($customer === null) {
             return $payload;

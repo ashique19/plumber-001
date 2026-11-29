@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\StaffUser;
 use App\Services\Invoicing\InvoiceDuesLedgerService;
 use App\Support\Hub\HubInvoiceTableRow;
+use App\Support\Invoicing\StandardInvoiceBuyerSnapshotRefresh;
 use Database\Seeders\DemoStaffSeeder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
@@ -97,7 +98,8 @@ it('allows issuing a credit note from invoice hub and suppresses dues on credit 
         ->firstOrFail();
 
     expect($creditNote->document_type->value)->toBe('credit_note')
-        ->and($creditNote->status->value)->toBe('issued');
+        ->and($creditNote->status->value)->toBe('issued')
+        ->and($creditNote->payload['supply_date'] ?? null)->not->toBeEmpty();
 
     $component->assertSee($creditNote->document_number);
 
@@ -108,4 +110,20 @@ it('allows issuing a credit note from invoice hub and suppresses dues on credit 
         ->and($row['payment_status'])->toBeNull()
         ->and($row['actions']['record_payment'])->toBeFalse()
         ->and($row['actions']['can_issue_credit_note'])->toBeFalse();
+});
+
+it('auto populates missing supply date on standard invoice snapshot refresh', function () {
+    $invoice = Invoice::query()->firstOrFail();
+    Invoice::withoutEvents(function () use ($invoice) {
+        $invoice->forceFill([
+            'payload' => array_merge($invoice->payload ?? [], [
+                'invoice_category' => 'standard',
+                'supply_date' => null,
+            ]),
+        ])->save();
+    });
+
+    $refreshed = StandardInvoiceBuyerSnapshotRefresh::mergeMissingFromCustomer($invoice);
+
+    expect($refreshed['supply_date'])->not->toBeEmpty();
 });

@@ -60,6 +60,11 @@ final class InvoiceCorrectedDocumentService
             ? trim($reason)
             : __('invoices.credit_note_reason_default', ['number' => $invoice->officialOrDocumentNumber()]);
 
+        $supplyDate = trim((string) data_get($invoice->payload, 'supply_date', ''));
+        if ($supplyDate === '') {
+            $supplyDate = now('Asia/Riyadh')->format('Y-m-d');
+        }
+
         $draft = $this->issuer->issueDraft(
             branch: $invoice->branch,
             documentNumber: 'CN-'.$invoice->document_number.'-'.Str::upper(Str::random(4)),
@@ -73,6 +78,7 @@ final class InvoiceCorrectedDocumentService
             'note_reason' => $reason,
             'refund_reason' => $reason,
             'referenced_invoice_id' => $invoice->id,
+            'supply_date' => $supplyDate,
         ]);
         $draft->forceFill(['payload' => $payload])->save();
 
@@ -90,6 +96,11 @@ final class InvoiceCorrectedDocumentService
             throw new \InvalidArgumentException(__('invoices.errors.correct_credit_not_supported'));
         }
 
+        $supplyDate = trim((string) data_get($rejected->payload, 'supply_date', ''));
+        if ($supplyDate === '') {
+            $supplyDate = now('Asia/Riyadh')->format('Y-m-d');
+        }
+
         $type = $rejected->document_type;
         $prefix = $type === InvoiceDocumentType::Standard ? 'STD' : 'SIMP';
         $draft = $this->issuer->issueDraft(
@@ -102,6 +113,7 @@ final class InvoiceCorrectedDocumentService
         $payload = array_merge($draft->payload ?? [], $this->copiedBuyerPayload($rejected), [
             'invoice_category' => ((string) data_get($rejected->payload, 'invoice_category') === 'simplified' || $rejected->document_type === InvoiceDocumentType::Simplified) ? 'simplified' : 'standard',
             'corrected_from_invoice_id' => $rejected->id,
+            'supply_date' => $supplyDate,
         ]);
         $draft->forceFill(['payload' => $payload])->save();
 
@@ -133,7 +145,11 @@ final class InvoiceCorrectedDocumentService
         $payload = is_array($invoice->payload) ? $invoice->payload : [];
         $keep = [];
         foreach ($payload as $key => $value) {
-            if (is_string($key) && (str_starts_with($key, 'buyer_') || $key === 'invoice_discount_ex_vat')) {
+            if (is_string($key) && (
+                str_starts_with($key, 'buyer_')
+                || $key === 'invoice_discount_ex_vat'
+                || $key === 'supply_date'
+            )) {
                 $keep[$key] = $value;
             }
         }
