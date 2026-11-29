@@ -18,7 +18,6 @@ function adminSidebarRouteNames(): array
         'admin.catalog',
         DashboardQuickActionTiles::ROUTE_STOCK_SEARCH,
         'admin.inventory',
-        'admin.customers',
         DashboardQuickActionTiles::ROUTE_PURCHASE_CREATE,
         AdminSidebarMenu::ROUTE_SUPPLIERS,
         AdminSidebarMenu::ROUTE_PAYMENTS_RECEIVED,

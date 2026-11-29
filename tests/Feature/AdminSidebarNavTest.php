@@ -2,7 +2,6 @@
 
 use App\Models\BusinessSetting;
 use App\Models\StaffUser;
-use App\Support\Admin\AdminSidebarMenu;
 use Database\Seeders\DemoStaffSeeder;
 use Illuminate\Support\Facades\Config;
 
@@ -54,4 +53,11 @@ it('renders arabic admin nav labels when locale is ar', function () {
 
     expect($html)->toContain(__('admin_nav.groups.sales', [], 'ar'))
         ->and($html)->toContain('dir="rtl"', false);
+});
+
+it('does not render customers link in admin sidebar', function () {
+    $html = $this->get(route('admin.dashboard', ['locale' => 'en']))->assertOk()->getContent();
+
+    expect($html)->not->toContain(__('admin_nav.items.customers', [], 'en'))
+        ->and($html)->not->toContain(route('admin.customers', ['locale' => 'en']));
 });

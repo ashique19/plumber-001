@@ -117,4 +117,129 @@
     .catalog-product-action-btn {
         @apply min-h-11 rounded-xl px-3 text-sm font-semibold;
     }
+
+    /* Product Action Quick View Modal */
+    .catalog-action-modal {
+        @apply p-0;
+    }
+
+    .catalog-action-hero {
+        @apply flex items-start gap-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] p-3.5;
+    }
+
+    .catalog-action-hero__avatar {
+        @apply relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--plumber-sky)];
+    }
+
+    .catalog-action-hero__img {
+        @apply h-full w-full object-cover;
+    }
+
+    .catalog-action-hero__placeholder {
+        @apply flex h-full w-full flex-col items-center justify-center text-[var(--app-muted)];
+    }
+
+    .catalog-action-hero__initials {
+        @apply text-base font-bold tracking-wide;
+    }
+
+    .catalog-action-hero__content {
+        @apply min-w-0 flex-1 space-y-1.5;
+    }
+
+    .catalog-action-hero__name {
+        @apply line-clamp-2 text-base font-bold leading-snug text-[var(--app-text)];
+    }
+
+    .catalog-action-hero__badges {
+        @apply flex flex-wrap items-center gap-1.5;
+    }
+
+    .catalog-action-badge {
+        @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold;
+    }
+
+    .catalog-action-badge--type {
+        @apply bg-[var(--app-surface)] text-[var(--app-text)] border border-[var(--app-border)];
+    }
+
+    .catalog-action-badge--active {
+        @apply bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20;
+    }
+
+    .catalog-action-badge--inactive {
+        @apply bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20;
+    }
+
+    .catalog-action-hero__stats {
+        @apply mt-2 grid grid-cols-2 gap-2 rounded-xl bg-[var(--app-surface)] p-2.5 border border-[var(--app-border)];
+    }
+
+    .catalog-action-stat {
+        @apply flex flex-col;
+    }
+
+    .catalog-action-stat__label {
+        @apply text-[0.68rem] font-medium text-[var(--app-muted)];
+    }
+
+    .catalog-action-stat__value {
+        @apply text-sm font-bold tabular-nums text-[var(--app-text)];
+    }
+
+    .catalog-action-hero__desc {
+        @apply mt-2 text-xs leading-relaxed text-[var(--app-muted)] line-clamp-2;
+    }
+
+    .catalog-action-group {
+        @apply space-y-1.5;
+    }
+
+    .catalog-action-group__title {
+        @apply px-1 text-[0.7rem] font-bold uppercase tracking-wider text-[var(--app-muted)];
+    }
+
+    .catalog-action-list {
+        @apply divide-y divide-[var(--app-border)] overflow-hidden rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)];
+    }
+
+    .catalog-action-row {
+        @apply flex w-full items-center justify-between gap-3 px-3.5 py-3 text-start text-sm font-medium transition-colors hover:bg-[var(--app-surface-muted)] focus-visible:outline-none focus-visible:bg-[var(--app-surface-muted)];
+    }
+
+    .catalog-action-row__icon-wrap {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--app-surface-muted)] text-[var(--app-muted)] transition-colors group-hover:text-[var(--app-text)];
+    }
+
+    .catalog-action-row__icon-wrap svg {
+        @apply h-4 w-4 shrink-0;
+    }
+
+    .catalog-action-row:hover .catalog-action-row__icon-wrap {
+        @apply bg-[var(--app-surface)] text-[var(--app-accent)];
+    }
+
+    .catalog-action-row__arrow {
+        @apply h-4 w-4 shrink-0 text-[var(--app-muted)] transition-transform;
+    }
+
+    html[dir='rtl'] .catalog-action-row__arrow {
+        transform: rotate(180deg);
+    }
+
+    .catalog-action-row--danger {
+        @apply text-rose-600 hover:bg-rose-500/10 focus-visible:bg-rose-500/10;
+    }
+
+    .catalog-action-row--danger .catalog-action-row__icon-wrap {
+        @apply bg-rose-500/10 text-rose-600;
+    }
+
+    .catalog-action-primary-btn {
+        @apply flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--app-accent)] px-4 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.99];
+    }
+
+    .catalog-action-primary-btn svg {
+        @apply h-4 w-4 shrink-0;
+    }
 }

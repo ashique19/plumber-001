@@ -197,13 +197,6 @@ final class AdminSidebarMenu
                 ],
             ],
             [
-                'id' => 'customers',
-                'type' => 'link',
-                'label_key' => 'customers',
-                'permissions' => ['reports.view'],
-                'route' => ['admin.customers', []],
-            ],
-            [
                 'id' => 'purchases',
                 'type' => 'group',
                 'permissions' => ['inventory.manage'],

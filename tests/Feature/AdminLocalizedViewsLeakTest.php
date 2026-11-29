@@ -78,7 +78,7 @@ it('shows translated sidebar nav labels in bn and ar when admin sidebar is enabl
 
     $html = $this->get(route('admin.dashboard', ['locale' => 'ar']))->assertOk()->getContent();
     expect($html)->toContain(__('admin_nav.groups.sales', [], 'ar'))
-        ->and($html)->toContain(__('admin_nav.items.customers', [], 'ar'));
+        ->and($html)->toContain(__('admin_nav.items.expenses', [], 'ar'));
 });
 
 it('shows translated dashboard quick actions and business title in bn and ar', function () {

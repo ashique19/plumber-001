@@ -14,92 +14,153 @@
         data-testid="catalog-product-action-modal"
     >
         <div class="space-y-4">
-            <div class="flex gap-3">
-                @if ($productAction->image_url)
-                    <img src="{{ asset($productAction->image_url) }}" alt="" class="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy">
-                @else
-                    <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[var(--plumber-sky)] text-lg font-semibold text-[var(--app-muted)]">
-                        {{ \App\Support\Catalog\ProductGallery::initials($productAction) }}
-                    </div>
-                @endif
-                <dl class="min-w-0 flex-1 space-y-1 text-sm">
-                    <div>
-                        <dt class="text-xs text-[var(--app-muted)]">{{ __('catalog.item_type') }}</dt>
-                        <dd class="font-medium">{{ $productAction->itemType()->label() }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs text-[var(--app-muted)]">{{ __('catalog.price') }}</dt>
-                        <dd class="font-semibold tabular-nums">{{ $priceInc }} {{ __('dashboard.sar') }}</dd>
-                    </div>
-                    @if (($productStockReady ?? false) && $productAction->track_stock)
-                        <div>
-                            <dt class="text-xs text-[var(--app-muted)]">{{ __('catalog.stock_on_hand') }}</dt>
-                            <dd class="font-medium tabular-nums">
-                                {{ __('catalog.stock_qty', ['qty' => number_format((float) $productAction->stock_quantity, 0)]) }}
-                            </dd>
+            {{-- Product Overview Hero Card --}}
+            <div class="catalog-action-hero">
+                <div class="catalog-action-hero__avatar">
+                    @if ($productAction->image_url)
+                        <img src="{{ asset($productAction->image_url) }}" alt="" class="catalog-action-hero__img" loading="lazy">
+                    @else
+                        <div class="catalog-action-hero__placeholder">
+                            <span class="catalog-action-hero__initials">{{ \App\Support\Catalog\ProductGallery::initials($productAction) }}</span>
                         </div>
                     @endif
+                </div>
+
+                <div class="catalog-action-hero__content">
+                    <div class="catalog-action-hero__badges">
+                        <span class="catalog-action-badge catalog-action-badge--type">
+                            {{ $productAction->itemType()->label() }}
+                        </span>
+                        @if ($productAction->is_active)
+                            <span class="catalog-action-badge catalog-action-badge--active">
+                                {{ __('catalog.active') }}
+                            </span>
+                        @else
+                            <span class="catalog-action-badge catalog-action-badge--inactive">
+                                {{ __('catalog.inactive') }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="catalog-action-hero__stats">
+                        <div class="catalog-action-stat">
+                            <span class="catalog-action-stat__label">{{ __('catalog.price') }}</span>
+                            <span class="catalog-action-stat__value">{{ $priceInc }} {{ __('dashboard.sar') }}</span>
+                        </div>
+
+                        @if (($productStockReady ?? false) && $productAction->track_stock)
+                            <div class="catalog-action-stat">
+                                <span class="catalog-action-stat__label">{{ __('catalog.stock_on_hand') }}</span>
+                                <span class="catalog-action-stat__value">{{ number_format((float) $productAction->stock_quantity, 0) }}</span>
+                            </div>
+                        @else
+                            <div class="catalog-action-stat">
+                                <span class="catalog-action-stat__label">{{ __('catalog.category') }}</span>
+                                <span class="catalog-action-stat__value truncate text-xs">{{ $productAction->category?->displayName() ?? '—' }}</span>
+                            </div>
+                        @endif
+                    </div>
+
                     @if (filled($productAction->displayDescription()))
-                        <p class="text-xs leading-relaxed text-[var(--app-muted)]" dir="auto">{{ \Illuminate\Support\Str::limit($productAction->displayDescription(), 160) }}</p>
+                        <p class="catalog-action-hero__desc" dir="auto">{{ \Illuminate\Support\Str::limit($productAction->displayDescription(), 120) }}</p>
                     @endif
-                </dl>
+                </div>
             </div>
 
-            <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                @if ($canWrite)
-                    <li>
-                        <button type="button" class="catalog-product-action-btn tap-action-muted w-full" wire:click="startProduct({{ $productAction->id }})">
-                            {{ __('catalog.action_edit') }}
+            {{-- Primary Action: Add to invoice --}}
+            @if ($canInvoice)
+                <div>
+                    <a
+                        class="catalog-action-primary-btn"
+                        href="{{ route('admin.invoices.issue', ['mode' => 'simplified', 'add_product' => $productAction->id, 'locale' => app()->getLocale()]) }}"
+                    >
+                        <x-hub.action-icon icon="cart" />
+                        <span>{{ __('catalog.action_add_to_invoice') }}</span>
+                    </a>
+                </div>
+            @endif
+
+            {{-- Management Actions Group --}}
+            @if ($canWrite)
+                <div class="catalog-action-group">
+                    <span class="catalog-action-group__title">{{ __('catalog.view_actions') }}</span>
+                    <div class="catalog-action-list">
+                        {{-- Edit Product Details --}}
+                        <button type="button" class="catalog-action-row group" wire:click="startProduct({{ $productAction->id }})">
+                            <span class="flex items-center gap-3">
+                                <span class="catalog-action-row__icon-wrap">
+                                    <x-hub.action-icon icon="edit" />
+                                </span>
+                                <span>{{ __('catalog.action_edit') }}</span>
+                            </span>
+                            <x-app.icon name="chevron" class="catalog-action-row__arrow" />
                         </button>
-                    </li>
-                    <li>
-                        <button type="button" class="catalog-product-action-btn tap-action-muted w-full" wire:click="startProduct({{ $productAction->id }})">
-                            {{ __('catalog.action_adjust_price') }}
+
+                        {{-- Adjust Price --}}
+                        <button type="button" class="catalog-action-row group" wire:click="startProduct({{ $productAction->id }})">
+                            <span class="flex items-center gap-3">
+                                <span class="catalog-action-row__icon-wrap">
+                                    <x-hub.action-icon icon="price" />
+                                </span>
+                                <span>{{ __('catalog.action_adjust_price') }}</span>
+                            </span>
+                            <x-app.icon name="chevron" class="catalog-action-row__arrow" />
                         </button>
-                    </li>
-                    @if ($productStockReady ?? false)
-                        <li>
-                            <button type="button" class="catalog-product-action-btn tap-action-muted w-full" wire:click="startProduct({{ $productAction->id }})">
-                                {{ __('catalog.action_adjust_stock') }}
+
+                        {{-- Adjust Stock --}}
+                        @if ($productStockReady ?? false)
+                            <button type="button" class="catalog-action-row group" wire:click="startProduct({{ $productAction->id }})">
+                                <span class="flex items-center gap-3">
+                                    <span class="catalog-action-row__icon-wrap">
+                                        <x-hub.action-icon icon="stock" />
+                                    </span>
+                                    <span>{{ __('catalog.action_adjust_stock') }}</span>
+                                </span>
+                                <x-app.icon name="chevron" class="catalog-action-row__arrow" />
                             </button>
-                        </li>
-                    @endif
-                    <li>
-                        <button type="button" class="catalog-product-action-btn tap-action-muted w-full" wire:click="duplicateProduct({{ $productAction->id }})">
-                            {{ __('catalog.action_duplicate') }}
+                        @endif
+
+                        {{-- Duplicate Product --}}
+                        <button type="button" class="catalog-action-row group" wire:click="duplicateProduct({{ $productAction->id }})">
+                            <span class="flex items-center gap-3">
+                                <span class="catalog-action-row__icon-wrap">
+                                    <x-hub.action-icon icon="duplicate" />
+                                </span>
+                                <span>{{ __('catalog.action_duplicate') }}</span>
+                            </span>
+                            <x-app.icon name="chevron" class="catalog-action-row__arrow" />
                         </button>
-                    </li>
-                    @if ($productAction->is_active)
-                        <li>
-                            <button type="button" class="catalog-product-action-btn tap-action-muted w-full" wire:click="archiveProduct({{ $productAction->id }})">
-                                {{ __('catalog.action_archive') }}
+
+                        {{-- Archive Product (if active) --}}
+                        @if ($productAction->is_active)
+                            <button type="button" class="catalog-action-row group" wire:click="archiveProduct({{ $productAction->id }})">
+                                <span class="flex items-center gap-3">
+                                    <span class="catalog-action-row__icon-wrap">
+                                        <x-hub.action-icon icon="archive" />
+                                    </span>
+                                    <span>{{ __('catalog.action_archive') }}</span>
+                                </span>
+                                <x-app.icon name="chevron" class="catalog-action-row__arrow" />
                             </button>
-                        </li>
-                    @endif
-                    <li class="sm:col-span-2">
-                        <x-ui.livewire-action
+                        @endif
+
+                        {{-- Delete Product --}}
+                        <button
+                            type="button"
+                            class="catalog-action-row catalog-action-row--danger group"
                             wire:click="deleteProduct({{ $productAction->id }})"
-                            :target="'deleteProduct('.$productAction->id.')'"
-                            loading="saving"
-                            variant="muted"
-                            class="catalog-product-action-btn tap-action-muted w-full text-rose-700"
                             wire:confirm="{{ __('catalog.confirm_delete_product') }}"
                         >
-                            {{ __('catalog.delete') }}
-                        </x-ui.livewire-action>
-                    </li>
-                @endif
-                @if ($canInvoice)
-                    <li class="sm:col-span-2">
-                        <a
-                            class="catalog-product-action-btn tap-action-primary flex w-full items-center justify-center"
-                            href="{{ route('admin.invoices.issue', ['mode' => 'simplified', 'add_product' => $productAction->id, 'locale' => app()->getLocale()]) }}"
-                        >
-                            {{ __('catalog.action_add_to_invoice') }}
-                        </a>
-                    </li>
-                @endif
-            </ul>
+                            <span class="flex items-center gap-3">
+                                <span class="catalog-action-row__icon-wrap">
+                                    <x-hub.action-icon icon="trash" />
+                                </span>
+                                <span>{{ __('catalog.delete') }}</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            @endif
         </div>
     </x-modal>
 @endif

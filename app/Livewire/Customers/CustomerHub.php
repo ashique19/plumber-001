@@ -7,8 +7,8 @@ use App\Livewire\Concerns\DispatchesToasts;
 use App\Livewire\Concerns\HasAdminHubPagination;
 use App\Livewire\Concerns\ResolvesBusinessContext;
 use App\Livewire\Concerns\ValidatesFieldsLive;
-use App\Models\BusinessSetting;
 use App\Models\Customer;
+use App\Models\LoyaltyTransaction;
 use App\Services\Invoicing\InvoiceDuesLedgerService;
 use App\Services\Loyalty\LoyaltyService;
 use App\Support\Customers\CustomerHubDetail;
@@ -31,9 +31,9 @@ use Spatie\Permission\PermissionRegistrar;
 class CustomerHub extends Component
 {
     use DispatchesToasts;
+    use HasAdminHubPagination;
     use ResolvesBusinessContext;
     use ValidatesFieldsLive;
-    use HasAdminHubPagination;
 
     #[Url]
     public string $search = '';
@@ -383,6 +383,10 @@ class CustomerHub extends Component
                 'referrerBonus' => $config->referrerBonusPoints(),
             ],
             'loyaltyFeatureEnabled' => (bool) config('features.loyalty', true),
+        ])->layout('layouts.pos', [
+            'pageTitle' => (bool) config('features.loyalty', true)
+                ? __('customers.title_with_loyalty')
+                : __('customers.title_hub'),
         ]);
     }
 
@@ -503,7 +507,7 @@ class CustomerHub extends Component
     }
 
     /**
-     * @return Collection<int, \App\Models\LoyaltyTransaction>
+     * @return Collection<int, LoyaltyTransaction>
      */
     private function transactionFeed(): Collection
     {
