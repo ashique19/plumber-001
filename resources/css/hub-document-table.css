@@ -154,6 +154,7 @@
 
 .hub-doc-table__actions--menu-only {
     min-width: 0;
+    justify-content: center;
 }
 
 .hub-doc-table__action {
@@ -264,6 +265,10 @@ html[dir='rtl'] .hub-doc-table__sticky {
 
 html[dir='rtl'] .hub-doc-table__actions {
     justify-content: flex-start;
+}
+
+html[dir='rtl'] .hub-doc-table__actions--menu-only {
+    justify-content: center;
 }
 
 .hub-doc-table__tabs {
@@ -510,6 +515,15 @@ html[dir='rtl'] .hub-doc-table tbody td.hub-doc-table__actions-cell,
     z-index: 5;
     top: 0;
     background: color-mix(in srgb, var(--app-border) 35%, var(--app-surface, #fff));
+}
+
+.hub-doc-table thead th.hub-doc-table__actions-head--menu-only {
+    text-align: center;
+    width: 1%;
+}
+
+.hub-doc-table tbody td.hub-doc-table__actions-cell--menu-only {
+    width: 1%;
 }
 
 .hub-doc-table tbody tr:hover td.hub-doc-table__actions-cell {

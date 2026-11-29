@@ -81,3 +81,20 @@ it('hides duplicate in-cell labels on desktop product line tables and suppresses
         ->toContain('appearance: textfield')
         ->toContain('::-webkit-inner-spin-button');
 });
+
+it('protects product and custom-line input widths and select padding in desktop table', function () {
+    $blade = file_get_contents(resource_path('views/components/invoices/document-product-lines-create.blade.php'));
+    $css = file_get_contents(resource_path('css/document-create-layout.css'));
+
+    expect($blade)
+        ->toContain('document-product-lines-table__product')
+        ->toContain('document-product-lines-table__custom-name')
+        ->toContain('document-product-lines-table__compact-col');
+
+    expect($css)
+        ->toContain('.document-product-lines-table__product')
+        ->toContain('min-width: 13rem')
+        ->toContain('.document-product-lines-table__custom-name')
+        ->toContain('min-width: 10rem')
+        ->toContain('.document-product-lines-table select.form-field__control');
+});

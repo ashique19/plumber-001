@@ -15,7 +15,10 @@ it('widens admin content on large breakpoints without changing the mobile shell 
     expect($shell)->toContain('max-w-6xl');
 
     expect($create)
+        ->toContain('--document-sidebar-width: 21rem')
         ->toContain('--document-sidebar-width: 24rem')
+        ->toContain('width: 13.5rem')
         ->toContain('position: sticky')
-        ->toMatch('/min-width: 1280px[\s\S]*position: sticky/');
+        ->toMatch('/min-width: 768px\) and \(max-width: 1439px[\s\S]*document-create-sidebar/')
+        ->toMatch('/min-width: 1440px[\s\S]*position: sticky/');
 });

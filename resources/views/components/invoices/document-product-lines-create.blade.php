@@ -137,8 +137,8 @@
                         data-document-line-index="{{ $index }}"
                         @if ($isCustom) data-custom-line="1" @endif
                     >
-                        <td class="tabular-nums">{{ $rowNum }}</td>
-                        <td>
+                        <td class="document-product-lines-table__compact-col tabular-nums">{{ $rowNum }}</td>
+                        <td class="document-product-lines-table__product">
                             <div class="flex items-start gap-2">
                                 @if ($thumb)
                                     <img src="{{ $thumb }}" alt="" class="document-product-thumb" loading="lazy" />
@@ -148,7 +148,7 @@
                                 <div class="min-w-0 flex-1">
                                     @if ($isCustom)
                                         <p class="m-0 mb-1 text-xs font-semibold text-[var(--app-muted)]">{{ __('invoices.custom_line') }}</p>
-                                        <input type="text" class="form-field__control w-full {{ $errors->has('lines.'.$index.'.name') ? 'form-field__control--invalid' : '' }}" wire:model.live="lines.{{ $index }}.name" placeholder="{{ __('invoices.custom_line_name') }}" autocomplete="off" aria-label="{{ __('invoices.custom_line_name') }}" @if ($errors->has('lines.'.$index.'.name')) aria-invalid="true" @endif />
+                                        <input type="text" class="form-field__control document-product-lines-table__custom-name w-full {{ $errors->has('lines.'.$index.'.name') ? 'form-field__control--invalid' : '' }}" wire:model.live="lines.{{ $index }}.name" placeholder="{{ __('invoices.custom_line_name') }}" autocomplete="off" aria-label="{{ __('invoices.custom_line_name') }}" @if ($errors->has('lines.'.$index.'.name')) aria-invalid="true" @endif />
                                         <x-invoices.document-line-field-error :name="'lines.'.$index.'.name'" />
                                         <input type="hidden" wire:model="lines.{{ $index }}.item_type" />
                                         <input type="hidden" wire:model="lines.{{ $index }}.vat_zatca_category" />
@@ -165,7 +165,7 @@
                                 </div>
                             </div>
                         </td>
-                        <td>
+                        <td class="document-product-lines-table__compact-col">
                             <div class="document-qty-stepper {{ $errors->has('lines.'.$index.'.quantity') ? 'form-field__control--invalid' : '' }}" data-testid="line-qty-stepper-{{ $lineId }}">
                                 <button type="button" wire:click="adjustLineQuantity({{ $index }}, -1)">−</button>
                                 <span>{{ $line['quantity'] }}</span>
@@ -173,7 +173,7 @@
                             </div>
                             <x-invoices.document-line-field-error :name="'lines.'.$index.'.quantity'" />
                         </td>
-                        <td>
+                        <td class="document-product-lines-table__compact-col">
                             @if ($isCustom)
                                 <select class="form-field__control w-full min-w-[5.5rem] {{ $errors->has('lines.'.$index.'.product_unit_id') ? 'form-field__control--invalid' : '' }}" wire:model.live="lines.{{ $index }}.product_unit_id" aria-label="{{ __('invoices.line_unit') }}" @if ($errors->has('lines.'.$index.'.product_unit_id')) aria-invalid="true" @endif>
                                     @foreach ($unitOptions as $unit)
@@ -185,17 +185,17 @@
                                 <span class="text-xs font-medium">{{ $line['unit_label'] ?: 'PCS' }}</span>
                             @endif
                         </td>
-                        <td class="min-w-[6.5rem]">
+                        <td class="min-w-[7.5rem]">
                             <x-field.money step="0.01" min="0" :label="__('invoices.line_price_ex_vat')" name="lines.{{ $index }}.unit_price" wire:model.live="lines.{{ $index }}.unit_price" wrapper-class="!mb-0" />
                         </td>
-                        <td class="min-w-[5rem]">
+                        <td class="min-w-[5.25rem]">
                             <select class="form-field__control w-full" wire:model.live="lines.{{ $index }}.discount_percent">
                                 @foreach ($discountOptions as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
                                 @endforeach
                             </select>
                         </td>
-                        <td class="min-w-[5rem]">
+                        <td class="min-w-[5.25rem]">
                             <select class="form-field__control w-full {{ $errors->has('lines.'.$index.'.vat_rate') ? 'form-field__control--invalid' : '' }}" wire:model.live="lines.{{ $index }}.vat_rate" @if ($errors->has('lines.'.$index.'.vat_rate')) aria-invalid="true" @endif>
                                 @foreach ($vatOptions as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -203,8 +203,8 @@
                             </select>
                             <x-invoices.document-line-field-error :name="'lines.'.$index.'.vat_rate'" />
                         </td>
-                        <td class="tabular-nums font-semibold">{{ number_format($amounts['line_inc_vat'], 2) }}</td>
-                        <td>
+                        <td class="document-product-lines-table__compact-col tabular-nums font-semibold">{{ number_format($amounts['line_inc_vat'], 2) }}</td>
+                        <td class="document-product-lines-table__compact-col">
                             <button type="button" class="tap-action-muted text-rose-600" wire:click="removeLine({{ $index }})" aria-label="{{ __('invoices.remove_line') }}">
                                 <x-app.icon name="trash" class="h-5 w-5" />
                             </button>

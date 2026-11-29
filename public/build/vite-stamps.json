@@ -10,9 +10,9 @@
         "outputSha256": "408f701687894c7db2ccd6676403c7dea1014c0dc8959a185041f4ad64deb15e"
     },
     "resources/css/app.css": {
-        "output": "assets/app-DQUoovyC.css",
+        "output": "assets/app-BNJicD8G.css",
         "sourceSha256": "ede9d1cb14b4b54ddf7463f049edab637ae272191996449ab292992c0f86cfb2",
-        "outputSha256": "4ca4ae0255f326afd568203af2fa6336336cbc3ae9c58bc49abbabad8c4c1293"
+        "outputSha256": "e9fd79bd643bf91d8f5b2685a342fee9c61966afd0a9151cb9a4433153a41404"
     },
     "resources/css/error-pages.css": {
         "output": "assets/error-pages-Z7snqgLZ.css",
@@ -20,9 +20,9 @@
         "outputSha256": "d40ecd8115a953c1f52d1c9146727e90142a47c6e4b5f892577c8d7b3acd2526"
     },
     "resources/css/hub-document-table.css": {
-        "output": "assets/hub-document-table-CXQGk4FX.css",
-        "sourceSha256": "654e9232bba7b7eb1ac4268e5f78da97b8adbd04eea2bb34ab4d8d83bbc88169",
-        "outputSha256": "61ba8865e4c4a7bd3a7a2a7a67ca71faa3a657e8b3f494246b5764006c273182"
+        "output": "assets/hub-document-table-BcmAPsN5.css",
+        "sourceSha256": "dc3f3ffde0671327bc8f432e039de7f6bd9594faaa6632cc35d2c1f74eb64df1",
+        "outputSha256": "a9087c188747acbcc08813e0e2aa4995c3fe6bbadbcd6d29b90437aacac17203"
     },
     "resources/css/invoice-print.css": {
         "output": "assets/invoice-print-CK1gL3xT.css",

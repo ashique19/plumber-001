@@ -99,7 +99,7 @@ it('collapses all desktop invoice table row actions into the more dropdown menu'
         ->set('search', $invoice->document_number)
         ->html();
 
-    preg_match('/<td class="hub-doc-table__actions-cell">(.*?)<\/td>/s', $html, $matches);
+    preg_match('/<td class="hub-doc-table__actions-cell[^"]*">(.*?)<\/td>/s', $html, $matches);
     expect($matches)->not->toBeEmpty();
 
     $cellHtml = $matches[1];
@@ -136,7 +136,7 @@ it('collapses draft invoice table actions into the more dropdown menu', function
         ->set('search', $draft->document_number)
         ->html();
 
-    preg_match('/<td class="hub-doc-table__actions-cell">(.*?)<\/td>/s', $html, $matches);
+    preg_match('/<td class="hub-doc-table__actions-cell[^"]*">(.*?)<\/td>/s', $html, $matches);
     expect($matches)->not->toBeEmpty();
 
     $cellHtml = $matches[1];
@@ -185,7 +185,7 @@ it('renders zatca resend once inside the desktop invoice table more dropdown', f
         ->set('search', $invoice->document_number)
         ->html();
 
-    preg_match('/<td class="hub-doc-table__actions-cell">(.*?)<\/td>/s', $html, $matches);
+    preg_match('/<td class="hub-doc-table__actions-cell[^"]*">(.*?)<\/td>/s', $html, $matches);
     expect($matches)->not->toBeEmpty();
 
     $cellHtml = $matches[1];

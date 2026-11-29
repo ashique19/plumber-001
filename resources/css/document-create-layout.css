@@ -1,5 +1,5 @@
 .document-create-page {
-    --document-sidebar-width: 22.5rem;
+    --document-sidebar-width: 21rem;
     padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -34,7 +34,43 @@
     gap: 1rem;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1439px) {
+    .document-create-sidebar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+        align-items: start;
+        gap: 1rem;
+    }
+
+    .document-create-sidebar > * {
+        margin-top: 0;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+    html.admin-app body:has(.document-create-page) .app-sidebar--admin {
+        width: 13.5rem;
+    }
+
+    html.admin-app body:has(.document-create-page) .app-main--with-sidebar {
+        padding-inline-start: 13.5rem;
+    }
+
+    html.admin-app body:has(.document-create-page) .app-main--with-sidebar .app-content,
+    html.admin-app body:has(.document-create-page) .app-main--with-sidebar .app-topbar__inner {
+        padding-inline: 1.25rem;
+    }
+
+    html.admin-app body:has(.document-create-page) .app-main--with-sidebar .document-create-footer {
+        inset-inline-start: 13.5rem;
+    }
+}
+
+@media (min-width: 1440px) {
+    .document-create-page {
+        --document-sidebar-width: 21rem;
+    }
+
     .document-create-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) var(--document-sidebar-width);
@@ -43,20 +79,15 @@
     }
 
     .document-create-sidebar {
-        position: relative;
-        top: auto;
-    }
-}
-
-@media (min-width: 1280px) {
-    .document-create-page {
-        --document-sidebar-width: 24rem;
-    }
-
-    .document-create-sidebar {
         position: sticky;
         top: 1rem;
         align-self: start;
+    }
+}
+
+@media (min-width: 1600px) {
+    .document-create-page {
+        --document-sidebar-width: 24rem;
     }
 }
 
@@ -352,6 +383,33 @@ html.admin-app.admin-theme-dark .document-customer-strip {
 
 .document-product-lines-table .form-field__control {
     min-height: 2.5rem;
+}
+
+.document-product-lines-table select.form-field__control {
+    padding-inline-start: 0.5rem;
+    padding-inline-end: 1.75rem;
+}
+
+.document-product-lines-table__compact-col {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.document-product-lines-table__product {
+    min-width: 13rem;
+}
+
+.document-product-lines-table__custom-name {
+    min-width: 10rem;
+}
+
+.document-product-lines-table .document-qty-stepper button {
+    min-width: 2rem;
+    min-height: 2.25rem;
+}
+
+.document-product-lines-table .document-qty-stepper span {
+    min-width: 2rem;
 }
 
 .document-product-lines-table input[type='number'] {
