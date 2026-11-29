@@ -201,6 +201,9 @@ class QuotationHub extends Component
                 'customer' => $customer,
                 'total_inc_vat' => $totals['total_inc_vat'],
                 'print_urls' => HubQuotationPrintLinks::urls($quotation, $returnQuery),
+                'status_key' => $quotation->statusKey(),
+                'status_label' => $quotation->statusLabel(),
+                'status_variant' => $quotation->statusPillVariant(),
             ];
         });
 

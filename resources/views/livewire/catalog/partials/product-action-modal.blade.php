@@ -70,13 +70,25 @@
             {{-- Primary Action: Add to invoice --}}
             @if ($canInvoice)
                 <div>
-                    <a
-                        class="catalog-action-primary-btn"
-                        href="{{ route('admin.invoices.issue', ['mode' => 'simplified', 'add_product' => $productAction->id, 'locale' => app()->getLocale()]) }}"
-                    >
-                        <x-hub.action-icon icon="cart" />
-                        <span>{{ __('catalog.action_add_to_invoice') }}</span>
-                    </a>
+                    @if ($productAction->is_active)
+                        <a
+                            class="catalog-action-primary-btn"
+                            href="{{ route('admin.invoices.issue', ['mode' => 'simplified', 'add_product' => $productAction->id, 'locale' => app()->getLocale()]) }}"
+                        >
+                            <x-hub.action-icon icon="cart" />
+                            <span>{{ __('catalog.action_add_to_invoice') }}</span>
+                        </a>
+                    @else
+                        <button
+                            type="button"
+                            class="catalog-action-primary-btn catalog-action-primary-btn--disabled cursor-not-allowed opacity-50 shadow-none pointer-events-none"
+                            disabled
+                            aria-disabled="true"
+                        >
+                            <x-hub.action-icon icon="cart" />
+                            <span>{{ __('catalog.action_add_to_invoice') }}</span>
+                        </button>
+                    @endif
                 </div>
             @endif
 

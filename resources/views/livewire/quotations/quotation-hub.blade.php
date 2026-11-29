@@ -64,6 +64,7 @@
                             {{ __('quotations.col_customer') }}
                         </button>
                     </th>
+                    <th scope="col" class="hub-doc-table__status-col">{{ __('quotations.col_status') }}</th>
                     <th scope="col">
                         <button type="button" class="hub-doc-table__sort" wire:click="sortByColumn('validity_until')" @if ($sortBy === 'validity_until') aria-sort="{{ $sortDir === 'asc' ? 'ascending' : 'descending' }}" @endif>
                             {{ __('quotations.col_valid_until') }}
@@ -83,6 +84,12 @@
                         <td class="hub-doc-table__sticky hub-doc-table__doc-number">{{ $quotation->quotation_number }}</td>
                         <td class="tabular-nums whitespace-nowrap">{{ $quotation->created_at?->format('Y-m-d') ?? '—' }}</td>
                         <td class="max-w-[12rem] truncate" title="{{ $row['customer'] }}">{{ $row['customer'] }}</td>
+                        <td class="hub-doc-table__status-col">
+                            <span @class([
+                                'pos-status-pill',
+                                'pos-status-pill--'.$row['status_variant'],
+                            ]) data-testid="quotation-status-pill">{{ $row['status_label'] }}</span>
+                        </td>
                         <td class="tabular-nums whitespace-nowrap">{{ $quotation->validity_until?->format('Y-m-d') ?? '—' }}</td>
                         <td class="hub-doc-table__amount">
                             <x-invoices.sar-symbol /> {{ number_format($row['total_inc_vat'], 2) }}
@@ -100,7 +107,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="p-6 text-center text-sm text-[var(--app-muted)]">{{ __('quotations.empty') }}</td>
+                        <td colspan="7" class="p-6 text-center text-sm text-[var(--app-muted)]">{{ __('quotations.empty') }}</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -120,6 +127,10 @@
                             <p class="font-semibold tabular-nums">{{ $quotation->quotation_number }}</p>
                             <p class="text-xs text-[var(--app-muted)]">{{ $row['customer'] }}</p>
                         </div>
+                        <span @class([
+                            'pos-status-pill',
+                            'pos-status-pill--'.$row['status_variant'],
+                        ]) data-testid="quotation-mobile-status-pill">{{ $row['status_label'] }}</span>
                     </div>
                     <dl class="hub-doc-mobile-card__meta">
                         <div class="hub-doc-mobile-card__meta-row">

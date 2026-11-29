@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\InvoiceDocumentType;
+use App\Enums\InvoiceStatus;
 use App\Livewire\Invoices\IssueInvoice;
 use App\Livewire\Quotations\ManageQuotation;
 use App\Livewire\Quotations\QuotationHub;
-use App\Enums\InvoiceDocumentType;
 use App\Models\BusinessSetting;
+use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\StaffUser;
@@ -144,4 +146,61 @@ it('serves quotation hub routes for authorized staff smoke', function () {
     Livewire::actingAs($this->owner, 'staff')
         ->test(QuotationHub::class)
         ->assertSee(__('quotations.create'), false);
+});
+
+it('displays status badge for draft, converted, and expired quotations in the hub', function () {
+    $draft = Quotation::query()->create([
+        'branch_id' => $this->owner->branch_id,
+        'quotation_number' => 'QUO-DRAFT-01',
+        'invoice_mode' => 'simplified',
+        'validity_until' => now('Asia/Riyadh')->addDays(10)->toDateString(),
+        'payload' => ['lines' => [], 'buyer_name' => 'Draft Client'],
+        'created_by_staff_user_id' => $this->owner->id,
+    ]);
+
+    $invoice = Invoice::query()->create([
+        'branch_id' => $this->owner->branch_id,
+        'document_number' => 'INV-CONV-01',
+        'document_type' => InvoiceDocumentType::Simplified,
+        'status' => InvoiceStatus::Issued,
+        'issued_at' => now(),
+    ]);
+
+    $converted = Quotation::query()->create([
+        'branch_id' => $this->owner->branch_id,
+        'quotation_number' => 'QUO-CONV-01',
+        'invoice_mode' => 'simplified',
+        'validity_until' => now('Asia/Riyadh')->addDays(10)->toDateString(),
+        'payload' => ['lines' => [], 'buyer_name' => 'Converted Client'],
+        'converted_invoice_id' => $invoice->id,
+        'created_by_staff_user_id' => $this->owner->id,
+    ]);
+
+    $expired = Quotation::query()->create([
+        'branch_id' => $this->owner->branch_id,
+        'quotation_number' => 'QUO-EXP-01',
+        'invoice_mode' => 'simplified',
+        'validity_until' => now('Asia/Riyadh')->subDays(5)->toDateString(),
+        'payload' => ['lines' => [], 'buyer_name' => 'Expired Client'],
+        'created_by_staff_user_id' => $this->owner->id,
+    ]);
+
+    expect($draft->statusKey())->toBe('draft')
+        ->and($draft->statusLabel())->toBe(__('quotations.status_draft'))
+        ->and($draft->statusPillVariant())->toBe('muted');
+
+    expect($converted->statusKey())->toBe('converted')
+        ->and($converted->statusLabel())->toBe(__('quotations.status_converted'))
+        ->and($converted->statusPillVariant())->toBe('paid');
+
+    expect($expired->statusKey())->toBe('expired')
+        ->and($expired->statusLabel())->toBe(__('quotations.status_expired'))
+        ->and($expired->statusPillVariant())->toBe('cancelled');
+
+    Livewire::actingAs($this->owner, 'staff')
+        ->test(QuotationHub::class)
+        ->assertSee(__('quotations.col_status'), false)
+        ->assertSee(__('quotations.status_draft'), false)
+        ->assertSee(__('quotations.status_converted'), false)
+        ->assertSee(__('quotations.status_expired'), false);
 });

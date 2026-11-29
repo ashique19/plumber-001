@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Hub\HubQuotationLifecycleTab;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -38,5 +39,20 @@ class Quotation extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(StaffUser::class, 'created_by_staff_user_id');
+    }
+
+    public function statusKey(): string
+    {
+        return HubQuotationLifecycleTab::statusKey($this);
+    }
+
+    public function statusLabel(): string
+    {
+        return HubQuotationLifecycleTab::statusLabel($this);
+    }
+
+    public function statusPillVariant(): string
+    {
+        return HubQuotationLifecycleTab::statusPillVariant($this);
     }
 }
