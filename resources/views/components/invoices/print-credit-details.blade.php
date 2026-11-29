@@ -9,10 +9,12 @@
         $titleAr = $isCredit ? 'تفاصيل الإشعار الدائن' : 'تفاصيل الإشعار المدين';
     @endphp
     <div class="print-credit-details" data-testid="print-credit-details-table">
-        <div class="print-credit-details__header">
-            <span class="print-credit-details__title-en">{{ $titleEn }}</span>
-            <span class="print-credit-details__title-ar invoice-print-ar" dir="rtl">{{ $titleAr }}</span>
-        </div>
+        <table class="print-credit-details__header-table" width="100%" role="presentation">
+            <tr>
+                <td class="print-credit-details__title-en" align="left">{{ $titleEn }}</td>
+                <td class="print-credit-details__title-ar invoice-print-ar" align="right" dir="rtl">{{ $titleAr }}</td>
+            </tr>
+        </table>
         <table class="invoice-a4__buyer-table print-credit-details__table" role="presentation">
             <tbody>
                 @if (! empty($creditDetails['referenced_invoice_number']))

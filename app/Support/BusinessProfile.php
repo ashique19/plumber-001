@@ -351,7 +351,7 @@ final class BusinessProfile
             trim(self::scalarString($na['district_ar'] ?? $na['district'] ?? '')),
             trim(self::scalarString($na['city_ar'] ?? $na['city'] ?? '')),
             trim(self::scalarString($na['postal_code'] ?? '')),
-        ], static fn (string $v): bool => $v !== ''));
+        ], static fn (?string $v): bool => $v !== null && $v !== ''));
     }
 
     /**

@@ -8,7 +8,6 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use DOMXPath;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 
 final class DocumentPdfRenderer
@@ -358,7 +357,7 @@ final class DocumentPdfRenderer
             .'.invoice-print-info-grid__col-en{width:'.InvoicePrintInfoGrid::COL_EN_PCT.'%!important}'
             .'.invoice-print-info-grid__col-value{width:'.InvoicePrintInfoGrid::COL_VALUE_PCT.'%!important}'
             .'.invoice-print-info-grid__col-ar{width:'.InvoicePrintInfoGrid::COL_AR_PCT.'%!important}'
-            .'.invoice-print-root--pdf .invoice-print-info-grid__en{text-align:left!important;direction:ltr!important;unicode-bidi:embed!important;font-weight:normal!important;font-size:'.$pdfLabelEn.'!important;font-family:dejavusans!important;color:#666!important;white-space:nowrap!important;overflow:visible!important;line-height:1.35!important;vertical-align:middle!important}'
+            .'.invoice-print-root--pdf .invoice-print-info-grid__en{text-align:left!important;direction:ltr!important;unicode-bidi:embed!important;font-weight:normal!important;font-size:'.$pdfLabelEn.'!important;font-family:dejavusans!important;color:#666!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.35!important;vertical-align:middle!important}'
             .'.invoice-print-root--pdf .invoice-print-info-grid__ar{display:table-cell!important;text-align:right!important;direction:rtl!important;unicode-bidi:embed!important;font-size:'.$pdfLabelEn.'!important;font-weight:normal!important;color:#666!important;font-family:dejavusans!important;white-space:nowrap!important;overflow:visible!important;line-height:1.35!important;vertical-align:middle!important}'
             .'.invoice-print-root--pdf .invoice-print-info-grid__value{display:table-cell!important;text-align:left!important;direction:ltr!important;unicode-bidi:embed!important;font-family:'.$latin.'!important;font-size:'.$pdfBody.'!important;color:#111!important;overflow:visible!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;vertical-align:middle!important;line-height:1.35!important}'
             .'.invoice-print-root--pdf .invoice-print-info-grid td .invoice-pdf-sans-label,.invoice-print-root--pdf .invoice-print-info-grid td .invoice-pdf-sans-value,.invoice-print-root--pdf .invoice-print-info-grid td .invoice-print-bidi-value{display:inline!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-sizing:border-box!important;font-size:inherit!important;letter-spacing:normal!important}'
@@ -418,6 +417,16 @@ final class DocumentPdfRenderer
             .'.print-tpl-modern__closing{page-break-inside:avoid!important;margin-top:4px!important}'
             .'.invoice-a4__logo,.print-classic__logo{max-height:40px}'
             .'.invoice-print-root--pdf .invoice-print-info-grid td.invoice-print-info-grid__en,.invoice-print-root--pdf .invoice-print-info-grid td.invoice-print-info-grid__en *,.invoice-print-root--pdf .invoice-print-info-grid td.invoice-print-info-grid__ar,.invoice-print-root--pdf .invoice-print-info-grid td.invoice-print-info-grid__ar *,.invoice-print-root--pdf .invoice-a4__buyer-table-label,.invoice-print-root--pdf .invoice-a4__buyer-table-label *,.invoice-print-root--pdf .invoice-print-totals td.invoice-print-totals__en,.invoice-print-root--pdf .invoice-print-totals td.invoice-print-totals__en *,.invoice-print-root--pdf .invoice-print-totals td.invoice-print-totals__ar,.invoice-print-root--pdf .invoice-print-totals td.invoice-print-totals__ar *{font-family:dejavusans!important;font-size:8pt!important;font-weight:normal!important}.invoice-print-root--pdf .invoice-print-totals__row--strong td.invoice-print-totals__en,.invoice-print-root--pdf .invoice-print-totals__row--strong td.invoice-print-totals__en *,.invoice-print-root--pdf .invoice-print-totals__row--strong td.invoice-print-totals__ar,.invoice-print-root--pdf .invoice-print-totals__row--strong td.invoice-print-totals__ar *{font-family:dejavusans!important;font-size:8pt!important;font-weight:bold!important}.invoice-print-root--pdf .invoice-print-totals__row--strong td.invoice-print-totals__value,.invoice-print-root--pdf .invoice-print-totals__row--strong td.invoice-print-totals__value *{font-size:12pt!important;font-weight:bold!important}'
+            .'.invoice-print-root--pdf .print-credit-details{margin-top:20px!important;margin-bottom:10px!important;width:100%!important;page-break-inside:avoid!important}'
+            .'.invoice-print-root--pdf .print-credit-details__header-table{width:100%!important;background-color:#f1f5f9!important;border:1px solid #1a1a1a!important;border-bottom:none!important;border-collapse:collapse!important}'
+            .'.invoice-print-root--pdf .print-credit-details__header-table td{padding:3px 5px!important;vertical-align:middle!important;font-weight:700!important;font-size:8pt!important;color:#1e293b!important}'
+            .'.invoice-print-root--pdf .print-credit-details__title-en{text-align:left!important;font-family:dejavusans!important}'
+            .'.invoice-print-root--pdf .print-credit-details__title-ar{text-align:right!important;direction:rtl!important;font-family:dejavusans!important}'
+            .'.invoice-print-root--pdf .print-credit-details__table{width:100%!important;border:1px solid #1a1a1a!important;border-collapse:collapse!important;table-layout:fixed!important;margin-bottom:0!important}'
+            .'.invoice-print-root--pdf .print-credit-details__table td{padding:2.5pt 4pt!important;border:0.5pt solid #cbd5e1!important;vertical-align:middle!important;line-height:1.25!important}'
+            .'.invoice-print-root--pdf .print-credit-details__table .invoice-pdf-sans-label{font-size:7.5pt!important;color:#666!important}'
+            .'.invoice-print-root--pdf .print-credit-details__table .invoice-pdf-sans-value{font-size:8.5pt!important;color:#111!important}'
+            .'.invoice-print-root--pdf .print-credit-details__table .ar{font-size:7.5pt!important;color:#666!important;text-align:right!important;direction:rtl!important}'
             .'@page{margin:6mm 6mm 12mm}';
     }
 

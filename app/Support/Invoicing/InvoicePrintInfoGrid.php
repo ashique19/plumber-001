@@ -16,18 +16,18 @@ final class InvoicePrintInfoGrid
      * 10% so "Supply date" / "Invoice No." stay on one line. A long invoice
      * number may still wrap at hyphens.
      */
-    public const COL_EN_PCT = 10;
+    public const COL_EN_PCT = 14;
 
-    public const COL_VALUE_PCT = 25;
+    public const COL_VALUE_PCT = 23;
 
-    public const COL_AR_PCT = 15;
+    public const COL_AR_PCT = 13;
 
     /** Same shares as COL_* so the PDF overlay matches the HTML grid. */
-    public const PDF_COL_EN_PCT = 10;
+    public const PDF_COL_EN_PCT = 14;
 
-    public const PDF_COL_VALUE_PCT = 25;
+    public const PDF_COL_VALUE_PCT = 23;
 
-    public const PDF_COL_AR_PCT = 15;
+    public const PDF_COL_AR_PCT = 13;
 
     /**
      * Fixture rows exercising the longest EN / AR label strings used in production templates.

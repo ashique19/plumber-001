@@ -25,9 +25,9 @@
         "outputSha256": "a9087c188747acbcc08813e0e2aa4995c3fe6bbadbcd6d29b90437aacac17203"
     },
     "resources/css/invoice-print.css": {
-        "output": "assets/invoice-print-DCdjIvt3.css",
-        "sourceSha256": "4aa061d953bba5978bf26dc5d9113338cf2e4395c435ffb6bbcc8b2e5dc128df",
-        "outputSha256": "b7eba86ede6041829bf9ec50fe9d02127f3b9949eb816100f4b81974bd9fff93"
+        "output": "assets/invoice-print-uf6Jq_MQ.css",
+        "sourceSha256": "14809f548b75d1ade8b539b272d28353db756575d121a42677792ae3eab4a2c4",
+        "outputSha256": "f3cbb992bb052f94a286641e092aeee7b1f49a6ad84663e0d62b9cdce7466525"
     },
     "resources/css/payments-dues-hub.css": {
         "output": "assets/payments-dues-hub-D-msWZiM.css",

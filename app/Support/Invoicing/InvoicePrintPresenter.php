@@ -187,7 +187,7 @@ final class InvoicePrintPresenter
             'document_type' => $invoice->document_type->value,
             'referenced_invoice_number' => $referencedNumber,
             'referenced_invoice_date' => $referencedDate,
-            'reason' => $reason !== '' ? $reason : null,
+            'reason' => self::normalizeCreditReason($reason !== '' ? $reason : null, $referencedNumber),
             'amount_credited' => (float) ($totals['net_due_inc_vat'] ?? $totals['total_inc_vat']),
             'vat_credited' => (float) $totals['total_vat'],
             'subtotal_credited' => (float) $totals['subtotal_ex_vat'],
@@ -505,5 +505,29 @@ final class InvoicePrintPresenter
         $referenced = $invoice->referencedInvoice;
 
         return $referenced?->document_type === InvoiceDocumentType::Simplified;
+    }
+
+    public static function normalizeCreditReason(?string $reason, ?string $referencedNumber = null): ?string
+    {
+        if ($reason === null || trim($reason) === '') {
+            return null;
+        }
+
+        $reason = trim($reason);
+
+        if (preg_match('/[\x{0980}-\x{09FF}]/u', $reason)) {
+            $docNumber = $referencedNumber;
+            if (empty($docNumber) && preg_match('/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/', $reason, $m)) {
+                $docNumber = $m[1];
+            }
+
+            if (preg_match('/সংশোধন/u', $reason)) {
+                return $docNumber ? "Correction of rejected invoice {$docNumber}" : 'Correction of rejected invoice';
+            }
+
+            return $docNumber ? "Sales return for invoice {$docNumber}" : 'Sales return';
+        }
+
+        return $reason;
     }
 }
