@@ -80,37 +80,29 @@
                 </div>
             @endif
 
-            {{-- Management Actions Group --}}
+            {{-- Management Actions: Edit and Delete on the same line --}}
             @if ($canWrite)
-                <div class="catalog-action-group">
-                    <span class="catalog-action-group__title">{{ __('catalog.view_actions') }}</span>
-                    <div class="catalog-action-list">
-                        {{-- Edit Product Details --}}
-                        <button type="button" class="catalog-action-row group" wire:click="startProduct({{ $productAction->id }})">
-                            <span class="flex items-center gap-3">
-                                <span class="catalog-action-row__icon-wrap">
-                                    <x-hub.action-icon icon="edit" />
-                                </span>
-                                <span>{{ __('catalog.edit') }}</span>
-                            </span>
-                            <x-app.icon name="chevron" class="catalog-action-row__arrow" />
-                        </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    {{-- Edit Product --}}
+                    <button
+                        type="button"
+                        class="catalog-action-btn catalog-action-btn--secondary"
+                        wire:click="startProduct({{ $productAction->id }})"
+                    >
+                        <x-hub.action-icon icon="edit" />
+                        <span>{{ __('catalog.edit') }}</span>
+                    </button>
 
-                        {{-- Delete Product --}}
-                        <button
-                            type="button"
-                            class="catalog-action-row catalog-action-row--danger group"
-                            wire:click="deleteProduct({{ $productAction->id }})"
-                            wire:confirm="{{ __('catalog.confirm_delete_product') }}"
-                        >
-                            <span class="flex items-center gap-3">
-                                <span class="catalog-action-row__icon-wrap">
-                                    <x-hub.action-icon icon="trash" />
-                                </span>
-                                <span>{{ __('catalog.delete') }}</span>
-                            </span>
-                        </button>
-                    </div>
+                    {{-- Delete Product --}}
+                    <button
+                        type="button"
+                        class="catalog-action-btn catalog-action-btn--danger"
+                        wire:click="deleteProduct({{ $productAction->id }})"
+                        wire:confirm="{{ __('catalog.confirm_delete_product') }}"
+                    >
+                        <x-hub.action-icon icon="trash" />
+                        <span>{{ __('catalog.delete') }}</span>
+                    </button>
                 </div>
             @endif
         </div>
