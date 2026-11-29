@@ -32,7 +32,11 @@ class OwnerAdminSeeder extends Seeder
             ['name' => 'Riyadh Service Center', 'name_ar' => 'مركز الرياض'],
         );
 
-        $owner = StaffUser::query()->firstOrCreate(
+        // Use updateOrCreate (not firstOrCreate) so that changing ADMIN_EMAIL /
+        // ADMIN_PASSWORD in .env and re-seeding actually applies the new
+        // credentials. firstOrCreate silently ignored env changes, which made
+        // login appear to reject valid credentials.
+        $owner = StaffUser::query()->updateOrCreate(
             ['email' => $email],
             [
                 'name' => 'Owner',
