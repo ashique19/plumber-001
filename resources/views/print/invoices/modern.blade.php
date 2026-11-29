@@ -73,6 +73,10 @@
 
         @include('print.partials.modern-closing', ['t' => $t])
 
+        @if (! empty($t['credit_details']))
+            <x-invoices.print-credit-details :credit-details="$t['credit_details']" />
+        @endif
+
         <footer class="invoice-a4__footer print-tpl-modern__sheet-footer" data-document-number="{{ $t['document_number'] }}">
             <div class="print-tpl-modern__footer-name-en">{{ $t['seller_en'] }}</div>
             <x-invoices.print-page-label :document-number="$t['document_number']" class="print-tpl-modern__footer-page" />

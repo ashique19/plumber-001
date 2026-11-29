@@ -83,10 +83,21 @@ final class InvoicePrintMetaRows
      */
     public static function cashMeta(array $t): array
     {
+        $docLabelEn = ($t['invoice_document_type'] ?? '') === 'credit_note'
+            ? 'Credit Note No.'
+            : (($t['invoice_document_type'] ?? '') === 'debit_note' ? 'Debit Note No.' : 'Invoice No.');
+        $docLabelAr = ($t['invoice_document_type'] ?? '') === 'credit_note'
+            ? 'رقم الإشعار الدائن'
+            : (($t['invoice_document_type'] ?? '') === 'debit_note' ? 'رقم الإشعار المدين' : 'رقم الفاتورة');
+
         $rows = [
-            ['en' => 'Invoice No.', 'ar' => 'رقم الفاتورة', 'value' => (string) ($t['document_number'] ?? ''), 'label_nowrap' => true, 'nowrap' => true],
+            ['en' => $docLabelEn, 'ar' => $docLabelAr, 'value' => (string) ($t['document_number'] ?? ''), 'label_nowrap' => true, 'nowrap' => true],
             ['en' => 'Issue date', 'ar' => 'تاريخ ووقت الإصدار', 'value' => $t['issue_datetime_print'] ?? null, 'label_nowrap' => true, 'nowrap' => true],
         ];
+
+        if (! empty($t['credit_details']['referenced_invoice_number'])) {
+            $rows[] = ['en' => 'Ref. Invoice', 'ar' => 'الفاتورة الأصلية', 'value' => (string) $t['credit_details']['referenced_invoice_number'], 'label_nowrap' => true, 'nowrap' => true];
+        }
 
         if (! ($t['is_simplified'] ?? false)) {
             $rows[] = ['en' => 'Supply date', 'ar' => 'تاريخ التوريد', 'value' => $t['supply_date'] ?? null];
@@ -128,8 +139,15 @@ final class InvoicePrintMetaRows
         $paymentLabelEn = 'Payment';
         $paymentLabelAr = 'شروط الدفع';
 
+        $docLabelEn = ($t['invoice_document_type'] ?? '') === 'credit_note'
+            ? 'Credit Note No.'
+            : (($t['invoice_document_type'] ?? '') === 'debit_note' ? 'Debit Note No.' : 'Invoice No.');
+        $docLabelAr = ($t['invoice_document_type'] ?? '') === 'credit_note'
+            ? 'رقم الإشعار الدائن'
+            : (($t['invoice_document_type'] ?? '') === 'debit_note' ? 'رقم الإشعار المدين' : 'رقم الفاتورة');
+
         $rows = [
-            ['en' => 'Invoice No.', 'ar' => 'رقم الفاتورة', 'value' => (string) ($t['document_number'] ?? ''), 'label_nowrap' => true, 'nowrap' => true],
+            ['en' => $docLabelEn, 'ar' => $docLabelAr, 'value' => (string) ($t['document_number'] ?? ''), 'label_nowrap' => true, 'nowrap' => true],
             ['en' => 'Issue date', 'ar' => 'تاريخ ووقت الإصدار', 'value' => $t['issue_datetime_print'] ?? null, 'label_nowrap' => true, 'nowrap' => true],
             ['en' => $paymentLabelEn, 'ar' => $paymentLabelAr, 'value' => $t['payment_terms_en'] ?? null, 'label_nowrap' => true, 'nowrap' => true],
             ['en' => 'Due date', 'ar' => 'تاريخ الاستحقاق', 'value' => $t['due_date'] ?? null, 'nowrap' => true, 'label_nowrap' => true],
@@ -137,6 +155,10 @@ final class InvoicePrintMetaRows
 
         if (! ($t['is_simplified'] ?? false)) {
             $rows[] = ['en' => 'Supply date', 'ar' => 'تاريخ التوريد', 'value' => $t['supply_date'] ?? null];
+        }
+
+        if (! empty($t['credit_details']['referenced_invoice_number'])) {
+            $rows[] = ['en' => 'Ref. Invoice', 'ar' => 'الفاتورة الأصلية', 'value' => (string) $t['credit_details']['referenced_invoice_number'], 'label_nowrap' => true, 'nowrap' => true];
         }
 
         return self::filterFilled($rows);

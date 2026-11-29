@@ -153,6 +153,10 @@
             />
         </div>
 
+        @if (! empty($t['credit_details']))
+            <x-invoices.print-credit-details :credit-details="$t['credit_details']" />
+        @endif
+
         <footer class="print-classic__sheet-footer">
             <x-invoices.print-page-label :document-number="$t['document_number']" />
         </footer>

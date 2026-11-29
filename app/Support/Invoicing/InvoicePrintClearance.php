@@ -10,7 +10,7 @@ final class InvoicePrintClearance
 {
     public static function isZatcaCleared(Invoice $invoice): bool
     {
-        if ($invoice->document_type === InvoiceDocumentType::Simplified) {
+        if ($invoice->document_type === InvoiceDocumentType::Simplified || $invoice->document_type === InvoiceDocumentType::CreditNote) {
             return true;
         }
 
@@ -28,7 +28,7 @@ final class InvoicePrintClearance
             return false;
         }
 
-        if ($invoice->document_type === InvoiceDocumentType::Simplified) {
+        if ($invoice->document_type === InvoiceDocumentType::Simplified || $invoice->document_type === InvoiceDocumentType::CreditNote) {
             return true;
         }
 

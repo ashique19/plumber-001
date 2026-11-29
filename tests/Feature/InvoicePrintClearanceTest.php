@@ -4,9 +4,10 @@ use App\Business\BusinessContext;
 use App\Enums\InvoiceDocumentType;
 use App\Models\BusinessSetting;
 use App\Models\Invoice;
+use App\Services\Invoicing\InvoiceCorrectedDocumentService;
+use App\Support\Hub\HubInvoiceRowActions;
 use App\Support\Invoicing\InvoicePrintClearance;
 use App\Support\Invoicing\InvoicePrintPresenter;
-use App\Support\Themes\PlumberThemePreset;
 use Database\Seeders\DemoStaffSeeder;
 
 beforeEach(function () {
@@ -53,4 +54,18 @@ it('allows simplified print and z-heart qr when present', function () {
     $presented = InvoicePrintPresenter::fromInvoice(BusinessSetting::singleton(), $invoice->fresh());
     expect($presented['qr_tlv_base64'])->toBe('cXIy')
         ->and($presented['print_watermark'])->toBeFalse();
+});
+
+it('allows credit note print and pdf download without clearance blockage', function () {
+    $invoice = Invoice::query()->firstOrFail();
+    $creditNote = app(InvoiceCorrectedDocumentService::class)
+        ->issueSalesReturnCreditNote($invoice)
+        ->invoice;
+
+    expect(InvoicePrintClearance::allowsOfficialPrint($creditNote))->toBeTrue();
+
+    $actions = HubInvoiceRowActions::forInvoice($creditNote, 0.0);
+    expect($actions['download'])->toBeTrue()
+        ->and($actions['print'])->toBeTrue()
+        ->and($actions['awaiting_clearance'])->toBeFalse();
 });

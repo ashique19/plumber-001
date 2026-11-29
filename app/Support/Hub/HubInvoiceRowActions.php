@@ -36,7 +36,7 @@ final class HubInvoiceRowActions
             return false;
         }
 
-        if ($invoice->document_type === InvoiceDocumentType::Simplified) {
+        if ($invoice->document_type === InvoiceDocumentType::Simplified || $invoice->document_type === InvoiceDocumentType::CreditNote) {
             return false;
         }
 

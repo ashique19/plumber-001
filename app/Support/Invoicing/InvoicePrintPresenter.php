@@ -139,7 +139,7 @@ final class InvoicePrintPresenter
             $qrFallback = false;
             $printWatermark = false;
             $officialPrintBlocked = true;
-        } elseif ($isSimplified) {
+        } elseif ($isSimplified || $invoice->document_type === InvoiceDocumentType::CreditNote || $invoice->document_type === InvoiceDocumentType::DebitNote) {
             $qr = $qrSigned;
             if ($qr === null) {
                 $timestamp = $issueAt
@@ -164,6 +164,34 @@ final class InvoicePrintPresenter
                 $officialPrintBlocked = true;
             }
         }
+
+        $isCreditOrDebit = in_array($invoice->document_type, [InvoiceDocumentType::CreditNote, InvoiceDocumentType::DebitNote], true);
+        $referenced = $invoice->referencedInvoice
+            ?? ($invoice->referenced_invoice_id ? Invoice::query()->find($invoice->referenced_invoice_id) : null);
+
+        $referencedNumber = $referenced?->officialOrDocumentNumber()
+            ?? $referenced?->displayNumber()
+            ?? data_get($invoice->payload, 'referenced_invoice_number');
+
+        $referencedDate = $referenced?->issued_at?->timezone('Asia/Riyadh')->format('Y-m-d')
+            ?? data_get($invoice->payload, 'referenced_invoice_date');
+
+        $reason = trim((string) (
+            $invoice->payload['refund_reason']
+            ?? $invoice->payload['note_reason']
+            ?? ''
+        ));
+
+        $creditDetails = $isCreditOrDebit ? [
+            'is_credit_note' => $invoice->document_type === InvoiceDocumentType::CreditNote,
+            'document_type' => $invoice->document_type->value,
+            'referenced_invoice_number' => $referencedNumber,
+            'referenced_invoice_date' => $referencedDate,
+            'reason' => $reason !== '' ? $reason : null,
+            'amount_credited' => (float) ($totals['net_due_inc_vat'] ?? $totals['total_inc_vat']),
+            'vat_credited' => (float) $totals['total_vat'],
+            'subtotal_credited' => (float) $totals['subtotal_ex_vat'],
+        ] : null;
 
         return [
             'seller_en' => $legal['name_en'] ?? $business->name,
@@ -222,6 +250,7 @@ final class InvoicePrintPresenter
             'document_kind' => 'invoice',
             'show_qr' => ! $draftPreview && (($isSimplified && $qr !== null) || (! $isSimplified && $cleared && $qrSigned !== null)),
             'issue_datetime' => $issueDatetimePrint,
+            'credit_details' => $creditDetails,
         ];
     }
 

@@ -179,6 +179,44 @@
             @endforeach
         </section>
 
+        @if (! empty($t['credit_details']))
+            <div class="invoice-cash80__rule" aria-hidden="true"></div>
+            <section class="invoice-cash80__credit-details" aria-label="Credit Details" data-testid="cash-credit-details">
+                <div class="invoice-cash80__vat-heading">
+                    <span>{{ ($t['credit_details']['is_credit_note'] ?? true) ? 'Credit Details:' : 'Debit Details:' }}</span>
+                    <span class="invoice-print-ar" dir="rtl">{{ ($t['credit_details']['is_credit_note'] ?? true) ? 'تفاصيل الإشعار الدائن' : 'تفاصيل الإشعار المدين' }}</span>
+                </div>
+                @if (! empty($t['credit_details']['referenced_invoice_number']))
+                    <div class="invoice-cash80__row">
+                        <span class="invoice-cash80__label">Ref. Invoice</span>
+                        <span class="invoice-cash80__value" dir="ltr">{{ $t['credit_details']['referenced_invoice_number'] }}</span>
+                        <span class="invoice-cash80__label-ar invoice-print-ar" dir="rtl">الفاتورة الأصلية</span>
+                    </div>
+                @endif
+                @if (! empty($t['credit_details']['referenced_invoice_date']))
+                    <div class="invoice-cash80__row">
+                        <span class="invoice-cash80__label">Ref. Date</span>
+                        <span class="invoice-cash80__value" dir="ltr">{{ $t['credit_details']['referenced_invoice_date'] }}</span>
+                        <span class="invoice-cash80__label-ar invoice-print-ar" dir="rtl">تاريخ الفاتورة</span>
+                    </div>
+                @endif
+                @if (! empty($t['credit_details']['reason']))
+                    <div class="invoice-cash80__row">
+                        <span class="invoice-cash80__label">Reason</span>
+                        <span class="invoice-cash80__value">{{ $t['credit_details']['reason'] }}</span>
+                        <span class="invoice-print-ar" dir="rtl">السبب</span>
+                    </div>
+                @endif
+                @if (isset($t['credit_details']['amount_credited']))
+                    <div class="invoice-cash80__row">
+                        <span class="invoice-cash80__label">Total Credited</span>
+                        <span class="invoice-cash80__value" dir="ltr"><span class="invoice-sar-symbol">SAR</span> {{ number_format($t['credit_details']['amount_credited'], 2) }}</span>
+                        <span class="invoice-cash80__label-ar invoice-print-ar" dir="rtl">إجمالي المبلغ الدائن</span>
+                    </div>
+                @endif
+            </section>
+        @endif
+
         <div class="invoice-cash80__rule" aria-hidden="true"></div>
 
         <footer class="invoice-cash80__footer invoice-cash__footer">

@@ -1424,3 +1424,37 @@
     height: 16mm;
     margin: 6px auto 0;
 }
+
+.print-credit-details {
+    margin-top: 14px;
+    margin-bottom: 8px;
+    page-break-inside: avoid;
+}
+
+.print-credit-details__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f1f5f9;
+    border: 1px solid var(--inv-border);
+    border-bottom: none;
+    padding: 5px 8px;
+    font-weight: 700;
+    font-size: 8.5pt;
+    color: #1e293b;
+}
+
+.print-credit-details__title-ar {
+    font-family: Tajawal, sans-serif;
+    font-size: 8.5pt;
+}
+
+.print-credit-details__table {
+    margin-bottom: 0 !important;
+}
+
+.invoice-cash80__credit-details {
+    margin-top: 4px;
+    font-size: 8.5pt;
+}
+
