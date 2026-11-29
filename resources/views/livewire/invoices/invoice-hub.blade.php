@@ -225,6 +225,7 @@
                                 :print-back-url="$urls['fallback_back'] ?? route('admin.invoices')"
                                 :can-resubmit-zatca="$canResubmitZatca ?? false"
                                 menu-viewport="table"
+                                :menu-only="true"
                             />
                         </td>
                     </tr>

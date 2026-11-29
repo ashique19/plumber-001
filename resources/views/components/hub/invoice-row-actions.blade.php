@@ -12,10 +12,28 @@
     'canResubmitZatca' => false,
     'recordPaymentOnPage' => false,
     'menuViewport' => 'table',
+    'menuOnly' => false,
 ])
 
-<div {{ $attributes->class(['hub-doc-table__actions', 'hub-doc-table__actions--compact']) }} data-testid="hub-invoice-row-actions">
-    @if ($actions['edit'] ?? false)
+<div {{ $attributes->class(['hub-doc-table__actions', 'hub-doc-table__actions--compact', 'hub-doc-table__actions--menu-only' => $menuOnly]) }} data-testid="hub-invoice-row-actions">
+    @if ($menuOnly)
+        <x-hub.invoice-more-menu
+            :invoice-id="$invoiceId"
+            :actions="$actions"
+            :more="$more"
+            :view-url="$viewUrl"
+            :download-url="$downloadUrl"
+            :print-url="$printUrl"
+            :print-a4-url="$printA4Url"
+            :print-cash-url="$printCashUrl"
+            :print-layout="$printLayout"
+            :print-back-url="$printBackUrl"
+            :can-resubmit-zatca="$canResubmitZatca"
+            :record-payment-on-page="$recordPaymentOnPage"
+            :menu-viewport="$menuViewport"
+            :include-primary="true"
+        />
+    @elseif ($actions['edit'] ?? false)
         <x-hub.row-action-icon
             icon="edit"
             accent

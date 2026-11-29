@@ -122,7 +122,8 @@ export function registerHubRowMoreMenu(Alpine) {
         },
 
         onMenuItemActivate(event) {
-            if (! event.target.closest('a,button,[role="menuitem"]')) {
+            const item = event.target.closest('a,button,[role="menuitem"]');
+            if (! item || item.hasAttribute('disabled') || item.getAttribute('aria-disabled') === 'true') {
                 return;
             }
             this.close();
