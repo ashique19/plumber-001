@@ -28,12 +28,14 @@
 
     $hasRecordPaymentOnPage = ($actions['record_payment'] ?? false) && $recordPaymentOnPage;
     $hasRecordPaymentLink = ($actions['record_payment'] ?? false) && ! $recordPaymentOnPage && filled($more['record_payment'] ?? null);
+    $canIssueCreditNote = (bool) ($actions['can_issue_credit_note'] ?? false);
     $hasIssuedSecondary = ($actions['resend_zatca'] ?? false)
         || ($actions['show_simplified_correction_guidance'] ?? false)
         || ($actions['correct_rejected'] ?? false)
         || $hasRecordPaymentOnPage
         || $hasRecordPaymentLink
         || filled($more['credit_note'] ?? null)
+        || $canIssueCreditNote
         || filled($more['duplicate'] ?? null);
 
     $hasMenu = $includePrimary
@@ -42,6 +44,7 @@
             ? $hasDraftSecondary
             : (($actions['record_payment'] ?? false)
                 || filled($more['credit_note'] ?? null)
+                || $canIssueCreditNote
                 || filled($more['duplicate'] ?? null)
                 || ($actions['delete_draft'] ?? false)
                 || ($actions['edit'] ?? false)
@@ -276,6 +279,20 @@
                         <x-hub.action-icon icon="credit" />
                         <span>{{ __('invoices.more_credit_note') }}</span>
                     </a>
+                @elseif ($actions['can_issue_credit_note'] ?? false)
+                    <button
+                        type="button"
+                        class="hub-doc-table__more-item"
+                        role="menuitem"
+                        wire:click="issueCreditNote({{ $invoiceId }})"
+                        wire:confirm="{{ __('invoices.confirm_issue_credit_note', ['number' => $invoiceId]) }}"
+                        wire:loading.attr="disabled"
+                        wire:target="issueCreditNote({{ $invoiceId }})"
+                        data-testid="hub-row-action-issue-credit-note"
+                    >
+                        <x-hub.action-icon icon="credit" />
+                        <span>{{ __('invoices.more_credit_note') }}</span>
+                    </button>
                 @endif
                 @if (filled($more['duplicate'] ?? null))
                     <a class="hub-doc-table__more-item" role="menuitem" href="{{ $more['duplicate'] }}">
@@ -372,6 +389,19 @@
             @endif
             @if (filled($more['credit_note'] ?? null))
                 <a class="hub-doc-table__more-item" role="menuitem" href="{{ $more['credit_note'] }}">{{ __('invoices.more_credit_note') }}</a>
+            @elseif ($actions['can_issue_credit_note'] ?? false)
+                <button
+                    type="button"
+                    class="hub-doc-table__more-item"
+                    role="menuitem"
+                    wire:click="issueCreditNote({{ $invoiceId }})"
+                    wire:confirm="{{ __('invoices.confirm_issue_credit_note', ['number' => $invoiceId]) }}"
+                    wire:loading.attr="disabled"
+                    wire:target="issueCreditNote({{ $invoiceId }})"
+                    data-testid="hub-row-action-issue-credit-note-mobile"
+                >
+                    {{ __('invoices.more_credit_note') }}
+                </button>
             @endif
             @if (filled($more['duplicate'] ?? null))
                 <a class="hub-doc-table__more-item" role="menuitem" href="{{ $more['duplicate'] }}">{{ __('invoices.more_duplicate') }}</a>

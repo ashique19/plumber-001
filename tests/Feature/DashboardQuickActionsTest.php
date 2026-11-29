@@ -8,6 +8,7 @@ use App\Models\Branch;
 use App\Models\BusinessSetting;
 use App\Models\StaffUser;
 use Database\Seeders\DemoStaffSeeder;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -43,7 +44,7 @@ it('redirects staff login to the dashboard when reports access is granted', func
     $this->assertAuthenticatedAs($this->owner, 'staff');
 });
 
-it('shows seven dashboard action tiles for the owner in grid order', function () {
+it('shows dashboard action tiles for the owner in grid order', function () {
     Livewire::actingAs($this->owner, 'staff')
         ->test(AdminDashboard::class)
         ->assertSee(__('dashboard.tiles.create_invoice'), false)
@@ -51,7 +52,7 @@ it('shows seven dashboard action tiles for the owner in grid order', function ()
         ->assertDontSee('lifecycle=drafts', false)
         ->assertSee(__('dashboard.tiles.create_quotation'), false)
         ->assertSee(__('dashboard.tiles.add_product'), false)
-        ->assertSee(__('dashboard.tiles.add_customer'), false)
+        ->assertDontSee(__('dashboard.tiles.add_customer'), false)
         ->assertSee(__('dashboard.tiles.check_inventory'), false)
         ->assertSee(__('dashboard.tiles.record_purchase'), false)
         ->assertSeeHtml(e(__('dashboard.tiles.payments_dues')))
@@ -60,7 +61,7 @@ it('shows seven dashboard action tiles for the owner in grid order', function ()
         ->assertSeeHtml('dashboard-action-grid')
         ->assertSeeHtml('href="'.route('admin.invoices.issue', ['mode' => 'standard']).'"')
         ->assertSeeHtml('create=product')
-        ->assertSeeHtml('create=customer')
+        ->assertDontSeeHtml('create=customer')
         ->assertSeeHtml('href="'.route('admin.stock.search').'"')
         ->assertSeeHtml('href="'.route('admin.purchases.create').'"')
         ->assertSeeHtml('href="'.route('admin.quotations').'"')
@@ -76,7 +77,7 @@ it('hides product and purchase tiles when the user lacks catalog permissions', f
         ['email' => 'accountant@example.test'],
         [
             'name' => 'Accountant',
-            'password' => \Illuminate\Support\Facades\Hash::make('TestPassword!2026'),
+            'password' => Hash::make('TestPassword!2026'),
             'branch_id' => $this->owner->branch_id,
             'is_active' => true,
         ],

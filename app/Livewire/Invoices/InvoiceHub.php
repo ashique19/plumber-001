@@ -9,8 +9,9 @@ use App\Livewire\Concerns\ResolvesBusinessContext;
 use App\Livewire\Concerns\ValidatesFieldsLive;
 use App\Models\Invoice;
 use App\Services\Invoicing\HubDraftInvoiceIssueService;
-use App\Services\Invoicing\InvoiceDuesLedgerService;
 use App\Services\Invoicing\InvoiceCorrectedDocumentService;
+use App\Services\Invoicing\InvoiceDuesLedgerService;
+use App\Services\Invoicing\InvoiceIssueResult;
 use App\Services\Invoicing\InvoiceZatcaResubmitService;
 use App\Support\Hub\HubChronologicalSort;
 use App\Support\Hub\HubInvoiceDraftLifecycle;
@@ -181,6 +182,34 @@ class InvoiceHub extends Component
         $this->toastForCorrectedDocument($result, credit: true);
     }
 
+    public function issueCreditNote(int $invoiceId): void
+    {
+        abort_unless(auth('staff')->user()?->can('invoices.issue'), 403);
+
+        $invoice = Invoice::query()->whereKey($invoiceId)->firstOrFail();
+
+        try {
+            $result = app(InvoiceCorrectedDocumentService::class)->issueSalesReturnCreditNote($invoice);
+        } catch (\Throwable $e) {
+            $this->toastError($e->getMessage());
+
+            return;
+        }
+
+        if (! $result->signingSucceeded && $result->signingFailureMessage !== null) {
+            $this->toastError(__('invoices.issue_rejected', [
+                'number' => $result->invoice->displayNumber(),
+                'reason' => $result->signingFailureMessage ?: __('invoices.zatca_resubmit_failed'),
+            ]));
+
+            return;
+        }
+
+        $this->toastSuccess(__('invoices.credit_note_issued', [
+            'number' => $result->invoice->displayNumber(),
+        ]));
+    }
+
     public function issueCorrectedInvoice(int $invoiceId): void
     {
         abort_unless(auth('staff')->user()?->can('invoices.issue'), 403);
@@ -198,7 +227,7 @@ class InvoiceHub extends Component
         $this->toastForCorrectedDocument($result, credit: false);
     }
 
-    private function toastForCorrectedDocument(\App\Services\Invoicing\InvoiceIssueResult $result, bool $credit): void
+    private function toastForCorrectedDocument(InvoiceIssueResult $result, bool $credit): void
     {
         $issued = $result->invoice;
         $number = $issued->displayNumber();

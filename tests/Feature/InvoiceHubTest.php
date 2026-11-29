@@ -1,11 +1,12 @@
 <?php
 
-use App\Livewire\Invoices\InvoiceHub;
-use App\Models\Invoice;
-use App\Models\PosOrder;
-use App\Models\BusinessSetting;
-use App\Models\StaffUser;
 use App\Business\BusinessContext;
+use App\Livewire\Invoices\InvoiceHub;
+use App\Models\BusinessSetting;
+use App\Models\Invoice;
+use App\Models\StaffUser;
+use App\Services\Invoicing\InvoiceDuesLedgerService;
+use App\Support\Hub\HubInvoiceTableRow;
 use Database\Seeders\DemoStaffSeeder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
@@ -74,4 +75,37 @@ it('renders cash print layout by default for simplified pos invoices', function 
         ->assertSee('invoice-cash80', false)
         ->assertSee('SIMPLIFIED TAX INVOICE', false)
         ->assertSee($invoice->document_number, false);
+});
+
+it('switches header to sales returns when typeFilter is credit_note', function () {
+    Livewire::actingAs($this->owner, 'staff')
+        ->withQueryParams(['typeFilter' => 'credit_note'])
+        ->test(InvoiceHub::class)
+        ->assertSee(__('admin_nav.items.sales_returns'))
+        ->assertSee(__('invoices.sales_returns_subtitle'));
+});
+
+it('allows issuing a credit note from invoice hub and suppresses dues on credit notes', function () {
+    $invoice = Invoice::query()->firstOrFail();
+
+    $component = Livewire::actingAs($this->owner, 'staff')
+        ->test(InvoiceHub::class)
+        ->call('issueCreditNote', $invoice->id);
+
+    $creditNote = Invoice::query()
+        ->where('referenced_invoice_id', $invoice->id)
+        ->firstOrFail();
+
+    expect($creditNote->document_type->value)->toBe('credit_note')
+        ->and($creditNote->status->value)->toBe('issued');
+
+    $component->assertSee($creditNote->document_number);
+
+    $ledger = app(InvoiceDuesLedgerService::class);
+    $row = HubInvoiceTableRow::fromInvoice($creditNote, $ledger);
+
+    expect($row['due_amount'])->toBeNull()
+        ->and($row['payment_status'])->toBeNull()
+        ->and($row['actions']['record_payment'])->toBeFalse()
+        ->and($row['actions']['can_issue_credit_note'])->toBeFalse();
 });

@@ -45,7 +45,9 @@ final class HubInvoiceRowActions
 
     public static function canRecordPayment(Invoice $invoice, float $dueAmount): bool
     {
-        return $invoice->isIssued() && $dueAmount > 0.005;
+        return $invoice->isIssued()
+            && $invoice->document_type !== InvoiceDocumentType::CreditNote
+            && $dueAmount > 0.005;
     }
 
     public static function canDeleteDraft(Invoice $invoice): bool
@@ -95,12 +97,15 @@ final class HubInvoiceRowActions
                 ? HubInvoiceZatcaResubmitCopy::actionLabel($invoice)
                 : null,
             'correct_rejected' => $invoice->isSubmissionRejected()
-                && $invoice->document_type !== \App\Enums\InvoiceDocumentType::CreditNote,
+                && $invoice->document_type !== InvoiceDocumentType::CreditNote,
             'show_simplified_correction_guidance' => $invoice->isSubmissionRejected()
                 && (
-                    $invoice->document_type === \App\Enums\InvoiceDocumentType::Simplified
+                    $invoice->document_type === InvoiceDocumentType::Simplified
                     || data_get($invoice->payload, 'invoice_category') === 'simplified'
                 ),
+            'can_issue_credit_note' => $invoice->isIssued()
+                && $invoice->document_type !== InvoiceDocumentType::CreditNote
+                && ($actor instanceof StaffUser && $actor->can('invoices.issue')),
         ];
     }
 }

@@ -34,9 +34,24 @@ class InvoiceDuesLedgerService
     public function balanceFor(Invoice $invoice, ?Collection $payments = null): array
     {
         $totals = InvoicePayloadLines::totalsFromInvoice($invoice);
+        $totalInc = (float) $totals['total_inc_vat'];
+
+        if ($invoice->document_type === InvoiceDocumentType::CreditNote) {
+            return [
+                'net_due' => 0.0,
+                'retention_due' => 0.0,
+                'total_inc_vat' => $totalInc,
+                'principal_paid' => $totalInc,
+                'retention_paid' => 0.0,
+                'principal_outstanding' => 0.0,
+                'retention_outstanding' => 0.0,
+                'implied_pos_paid' => 0.0,
+                'status' => InvoiceCollectionStatus::Paid,
+            ];
+        }
+
         $netDue = (float) $totals['net_due_inc_vat'];
         $retentionDue = (float) $totals['retention_amount'];
-        $totalInc = (float) $totals['total_inc_vat'];
 
         $payments ??= $invoice->relationLoaded('payments')
           ? $invoice->payments

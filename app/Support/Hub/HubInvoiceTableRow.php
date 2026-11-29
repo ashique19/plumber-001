@@ -30,6 +30,7 @@ final class HubInvoiceTableRow
         $actions = HubInvoiceRowActions::forInvoice($invoice, $dueAmount);
         $viewUrl = $actions['edit'] ? (string) $actions['edit_url'] : $printUrls['view'];
         $isDraft = $invoice->status === InvoiceStatus::Draft;
+        $isCreditNote = $invoice->document_type === InvoiceDocumentType::CreditNote;
 
         return [
             'invoice' => $invoice,
@@ -37,8 +38,8 @@ final class HubInvoiceTableRow
             'row_url' => $viewUrl,
             'customer' => $customer !== '' ? $customer : '—',
             'total_inc_vat' => $totals['total_inc_vat'],
-            'due_amount' => $isDraft ? null : $dueAmount,
-            'payment_status' => $isDraft ? null : $balance['status'],
+            'due_amount' => ($isDraft || $isCreditNote) ? null : $dueAmount,
+            'payment_status' => ($isDraft || $isCreditNote) ? null : $balance['status'],
             'invoice_status_key' => self::invoiceStatusKey($invoice),
             'zatca_badge' => HubInvoiceZatcaBadge::badgeKey($invoice),
             'zatca_error' => HubInvoiceZatcaTab::shortError($invoice),
@@ -83,7 +84,7 @@ final class HubInvoiceTableRow
             : null;
 
         $creditUrl = null;
-        if ($invoice->isIssued() && $invoice->source_type === PosOrder::class && $invoice->source_id && $invoice->branch_id) {
+        if ($invoice->isIssued() && $invoice->document_type !== InvoiceDocumentType::CreditNote && $invoice->source_type === PosOrder::class && $invoice->source_id && $invoice->branch_id) {
             $creditUrl = route('admin.pos.history', ['branch' => $invoice->branch_id]);
         }
 

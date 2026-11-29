@@ -44,6 +44,42 @@ final class InvoiceCorrectedDocumentService
     }
 
     /**
+     * Credit note (sales return) against any issued invoice.
+     */
+    public function issueSalesReturnCreditNote(Invoice $invoice, ?string $reason = null): InvoiceIssueResult
+    {
+        if (! $invoice->isIssued()) {
+            throw new \InvalidArgumentException(__('invoices.errors.credit_only_issued_invoices'));
+        }
+
+        if ($invoice->document_type === InvoiceDocumentType::CreditNote) {
+            throw new \InvalidArgumentException(__('invoices.errors.cannot_credit_credit_note'));
+        }
+
+        $reason = $reason !== null && trim($reason) !== ''
+            ? trim($reason)
+            : __('invoices.credit_note_reason_default', ['number' => $invoice->officialOrDocumentNumber()]);
+
+        $draft = $this->issuer->issueDraft(
+            branch: $invoice->branch,
+            documentNumber: 'CN-'.$invoice->document_number.'-'.Str::upper(Str::random(4)),
+            type: InvoiceDocumentType::CreditNote,
+            lineItems: $this->clonedLines($invoice),
+            referencedInvoice: $invoice,
+        );
+
+        $payload = array_merge($draft->payload ?? [], $this->copiedBuyerPayload($invoice), [
+            'invoice_category' => ((string) data_get($invoice->payload, 'invoice_category') === 'simplified' || $invoice->document_type === InvoiceDocumentType::Simplified) ? 'simplified' : 'standard',
+            'note_reason' => $reason,
+            'refund_reason' => $reason,
+            'referenced_invoice_id' => $invoice->id,
+        ]);
+        $draft->forceFill(['payload' => $payload])->save();
+
+        return $this->issuer->issue($draft->fresh());
+    }
+
+    /**
      * New invoice (new UUID + new number series allocation) cloned from a rejected document.
      */
     public function issueCorrectedInvoice(Invoice $rejected): InvoiceIssueResult

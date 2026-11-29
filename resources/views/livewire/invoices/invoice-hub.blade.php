@@ -5,8 +5,8 @@
 <div class="invoice-hub admin-hub-page pb-24 lg:pb-8">
     <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <h1 class="app-page-title">{{ __('invoices.title') }}</h1>
-            <p class="app-page-lead">{{ __('invoices.subtitle') }}</p>
+            <h1 class="app-page-title">{{ $typeFilter === 'credit_note' ? __('admin_nav.items.sales_returns') : __('invoices.title') }}</h1>
+            <p class="app-page-lead">{{ $typeFilter === 'credit_note' ? __('invoices.sales_returns_subtitle') : __('invoices.subtitle') }}</p>
         </div>
     </header>
 

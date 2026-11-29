@@ -3,6 +3,10 @@
 return [
     'title' => 'Invoices',
     'subtitle' => 'Issued documents, Z-Heart signing status, and print via receipt view.',
+    'sales_returns_subtitle' => 'View and manage issued credit notes and customer returns.',
+    'confirm_issue_credit_note' => 'Issue a credit note for invoice :number? This will credit the full amount and restore product stock.',
+    'credit_note_issued' => 'Credit note :number has been issued.',
+    'credit_note_reason_default' => 'Sales return for invoice :number',
     'nav' => 'Invoices',
     'search' => 'Search',
     'search_hint' => 'Invoice number or customer name',
@@ -339,6 +343,8 @@ return [
     'issue_saved_not_sent_zatca' => 'Invoice :number saved locally. It was not sent to ZATCA — complete Z-Heart setup, then submit.',
     'buyer_id_hint' => 'Provide a VAT number for VAT-registered buyers, or a CR number when not registered.',
     'errors' => [
+        'credit_only_issued_invoices' => 'Credit notes can only be issued against issued invoices.',
+        'cannot_credit_credit_note' => 'Cannot issue a credit note against an existing credit note.',
         'buyer_id_required' => 'Enter a VAT number or CR number for the buyer.',
         'buyer_cr_invalid' => 'CR number must be up to 10 digits.',
         'signing_failed' => 'This invoice could not be cryptographically signed. Check Z-Heart configuration, then try again.',
