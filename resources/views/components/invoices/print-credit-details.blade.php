@@ -21,7 +21,7 @@
                     <tr>
                         <td class="invoice-a4__buyer-table-label"><span class="invoice-pdf-sans-label">Original Invoice No.</span></td>
                         <td class="invoice-a4__buyer-table-value invoice-a4__buyer-table-value--nowrap" dir="ltr">
-                            <span class="invoice-pdf-sans-value font-semibold">{{ $creditDetails['referenced_invoice_number'] }}</span>
+                            <span class="invoice-pdf-sans-value">{{ $creditDetails['referenced_invoice_number'] }}</span>
                         </td>
                         <td class="invoice-a4__buyer-table-label ar invoice-print-ar" dir="rtl">رقم الفاتورة الأصلية</td>
                     </tr>
@@ -48,7 +48,7 @@
                     <tr>
                         <td class="invoice-a4__buyer-table-label"><span class="invoice-pdf-sans-label">Total Credited Amount</span></td>
                         <td class="invoice-a4__buyer-table-value invoice-a4__buyer-table-value--nowrap" dir="ltr">
-                            <span class="invoice-pdf-sans-value font-semibold"><span class="invoice-sar-symbol">SAR</span> {{ number_format($creditDetails['amount_credited'], 2) }}</span>
+                            <span class="invoice-pdf-sans-value"><span class="invoice-sar-symbol">SAR</span> {{ number_format($creditDetails['amount_credited'], 2) }}</span>
                         </td>
                         <td class="invoice-a4__buyer-table-label ar invoice-print-ar" dir="rtl">إجمالي المبلغ الدائن (ر.س)</td>
                     </tr>
