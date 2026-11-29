@@ -91,58 +91,10 @@
                                 <span class="catalog-action-row__icon-wrap">
                                     <x-hub.action-icon icon="edit" />
                                 </span>
-                                <span>{{ __('catalog.action_edit') }}</span>
+                                <span>{{ __('catalog.edit') }}</span>
                             </span>
                             <x-app.icon name="chevron" class="catalog-action-row__arrow" />
                         </button>
-
-                        {{-- Adjust Price --}}
-                        <button type="button" class="catalog-action-row group" wire:click="startProduct({{ $productAction->id }})">
-                            <span class="flex items-center gap-3">
-                                <span class="catalog-action-row__icon-wrap">
-                                    <x-hub.action-icon icon="price" />
-                                </span>
-                                <span>{{ __('catalog.action_adjust_price') }}</span>
-                            </span>
-                            <x-app.icon name="chevron" class="catalog-action-row__arrow" />
-                        </button>
-
-                        {{-- Adjust Stock --}}
-                        @if ($productStockReady ?? false)
-                            <button type="button" class="catalog-action-row group" wire:click="startProduct({{ $productAction->id }})">
-                                <span class="flex items-center gap-3">
-                                    <span class="catalog-action-row__icon-wrap">
-                                        <x-hub.action-icon icon="stock" />
-                                    </span>
-                                    <span>{{ __('catalog.action_adjust_stock') }}</span>
-                                </span>
-                                <x-app.icon name="chevron" class="catalog-action-row__arrow" />
-                            </button>
-                        @endif
-
-                        {{-- Duplicate Product --}}
-                        <button type="button" class="catalog-action-row group" wire:click="duplicateProduct({{ $productAction->id }})">
-                            <span class="flex items-center gap-3">
-                                <span class="catalog-action-row__icon-wrap">
-                                    <x-hub.action-icon icon="duplicate" />
-                                </span>
-                                <span>{{ __('catalog.action_duplicate') }}</span>
-                            </span>
-                            <x-app.icon name="chevron" class="catalog-action-row__arrow" />
-                        </button>
-
-                        {{-- Archive Product (if active) --}}
-                        @if ($productAction->is_active)
-                            <button type="button" class="catalog-action-row group" wire:click="archiveProduct({{ $productAction->id }})">
-                                <span class="flex items-center gap-3">
-                                    <span class="catalog-action-row__icon-wrap">
-                                        <x-hub.action-icon icon="archive" />
-                                    </span>
-                                    <span>{{ __('catalog.action_archive') }}</span>
-                                </span>
-                                <x-app.icon name="chevron" class="catalog-action-row__arrow" />
-                            </button>
-                        @endif
 
                         {{-- Delete Product --}}
                         <button
