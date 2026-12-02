@@ -31,6 +31,7 @@ return [
         'profit_reports' => 'Profit Reports',
         'inventory_reports' => 'Inventory Reports',
         'customer_reports' => 'Customer Reports',
+        'vat_returns' => 'VAT Returns',
         'staff_management' => 'Users',
         'team_branches' => 'Branches & shifts',
         'profile' => 'My profile',

@@ -2,14 +2,15 @@
 
 namespace App\Services\Invoicing\ZHeart;
 
+use App\Business\BusinessContext;
 use App\Models\BusinessSetting;
 use App\Support\Invoicing\ZHeartApiUserMessage;
 use App\Support\Invoicing\ZHeartConnectionTestReport;
 use App\Support\Invoicing\ZHeartCredentials;
+use App\Support\Invoicing\ZHeartZatcaPayloadNormalizer;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use App\Business\BusinessContext;
-use App\Support\Invoicing\ZHeartZatcaPayloadNormalizer;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -183,6 +184,176 @@ final class ZHeartClient
     }
 
     /**
+     * GET /api/v1/vat-returns
+     *
+     * @return array{data: array<string, mixed>, request_id: ?string}
+     */
+    public function listVatReturns(): array
+    {
+        return $this->vatReturnJsonCall('get', 'vat-returns');
+    }
+
+    /**
+     * GET /api/v1/vat-returns/{periodKey}
+     *
+     * @return array{data: array<string, mixed>, request_id: ?string}
+     */
+    public function getVatReturn(string $periodKey): array
+    {
+        return $this->vatReturnJsonCall('get', 'vat-returns/'.rawurlencode($periodKey));
+    }
+
+    /**
+     * PUT /api/v1/vat-returns/{periodKey}/inputs
+     *
+     * @param  array<string, mixed>  $inputs
+     * @return array{data: array<string, mixed>, request_id: ?string}
+     */
+    public function updateVatReturnInputs(string $periodKey, array $inputs): array
+    {
+        return $this->vatReturnJsonCall('put', 'vat-returns/'.rawurlencode($periodKey).'/inputs', $inputs);
+    }
+
+    /**
+     * GET /api/v1/vat-returns/{periodKey}/pack.pdf
+     *
+     * @return array{body: string, content_type: string, filename: string, request_id: ?string}
+     */
+    public function downloadVatReturnPackPdf(string $periodKey): array
+    {
+        return $this->vatReturnDownloadCall(
+            'vat-returns/'.rawurlencode($periodKey).'/pack.pdf',
+            'application/pdf',
+            "vat-return-{$periodKey}.pdf",
+        );
+    }
+
+    /**
+     * GET /api/v1/vat-returns/{periodKey}/sales-register.csv
+     *
+     * @return array{body: string, content_type: string, filename: string, request_id: ?string}
+     */
+    public function downloadVatReturnSalesRegisterCsv(string $periodKey): array
+    {
+        return $this->vatReturnDownloadCall(
+            'vat-returns/'.rawurlencode($periodKey).'/sales-register.csv',
+            'text/csv; charset=UTF-8',
+            "vat-sales-register-{$periodKey}.csv",
+        );
+    }
+
+    /**
+     * @param  'get'|'put'  $method
+     * @param  array<string, mixed>|null  $payload
+     * @return array{data: array<string, mixed>, request_id: ?string}
+     */
+    private function vatReturnJsonCall(string $method, string $path, ?array $payload = null): array
+    {
+        $base = $this->baseUrl();
+        $apiKey = $this->resolveApiKey();
+        if ($base === '' || $apiKey === null || $apiKey === '') {
+            throw new ZHeartApiException(__('zheart_api.not_configured'), 0);
+        }
+
+        $url = $base.'/api/v1/'.$path;
+        $timeoutSeconds = (int) config('zheart.timeout_sign_seconds', 45);
+
+        try {
+            $pending = Http::timeout($timeoutSeconds)
+                ->acceptJson()
+                ->withToken($apiKey);
+
+            $response = $method === 'put'
+                ? $pending->put($url, $payload ?? [])
+                : $pending->get($url);
+        } catch (ConnectionException $e) {
+            throw new ZHeartApiException(__('zheart_api.server_error', ['id' => '—']), 503, null, null, $e);
+        }
+
+        $requestId = self::requestIdFrom($response);
+        $json = $response->json();
+
+        if ($response->successful() && is_array($json)) {
+            $data = array_key_exists('data', $json) && is_array($json['data'])
+                ? $json['data']
+                : $json;
+
+            return [
+                'data' => $data,
+                'request_id' => $requestId,
+            ];
+        }
+
+        $status = $response->status();
+        $message = ZHeartApiUserMessage::fromResponse($status, is_array($json) ? $json : null, $requestId);
+        $errorCode = is_string(data_get($json, 'data.error')) ? (string) data_get($json, 'data.error') : null;
+
+        throw new ZHeartApiException(
+            $message,
+            $status,
+            $requestId,
+            $errorCode,
+            null,
+            is_array($json) ? $json : null,
+        );
+    }
+
+    /**
+     * @return array{body: string, content_type: string, filename: string, request_id: ?string}
+     */
+    private function vatReturnDownloadCall(string $path, string $fallbackContentType, string $fallbackFilename): array
+    {
+        $base = $this->baseUrl();
+        $apiKey = $this->resolveApiKey();
+        if ($base === '' || $apiKey === null || $apiKey === '') {
+            throw new ZHeartApiException(__('zheart_api.not_configured'), 0);
+        }
+
+        $url = $base.'/api/v1/'.$path;
+        $timeoutSeconds = (int) config('zheart.timeout_sign_seconds', 45);
+
+        try {
+            $response = Http::timeout($timeoutSeconds)
+                ->withToken($apiKey)
+                ->get($url);
+        } catch (ConnectionException $e) {
+            throw new ZHeartApiException(__('zheart_api.server_error', ['id' => '—']), 503, null, null, $e);
+        }
+
+        $requestId = self::requestIdFrom($response);
+
+        if ($response->successful()) {
+            $contentType = $response->header('Content-Type') ?: $fallbackContentType;
+            $disposition = (string) $response->header('Content-Disposition');
+            $filename = $fallbackFilename;
+            if (preg_match('/filename="?([^";]+)"?/i', $disposition, $matches) === 1) {
+                $filename = basename($matches[1]);
+            }
+
+            return [
+                'body' => $response->body(),
+                'content_type' => $contentType,
+                'filename' => $filename,
+                'request_id' => $requestId,
+            ];
+        }
+
+        $json = $response->json();
+        $status = $response->status();
+        $message = ZHeartApiUserMessage::fromResponse($status, is_array($json) ? $json : null, $requestId);
+        $errorCode = is_string(data_get($json, 'data.error')) ? (string) data_get($json, 'data.error') : null;
+
+        throw new ZHeartApiException(
+            $message,
+            $status,
+            $requestId,
+            $errorCode,
+            null,
+            is_array($json) ? $json : null,
+        );
+    }
+
+    /**
      * @param  array<string, mixed>  $invoicePayload
      * @return array{data: array<string, mixed>, request_id: ?string}
      */
@@ -289,7 +460,7 @@ final class ZHeartClient
 
     private static function requestIdFrom(mixed $response): ?string
     {
-        if (! $response instanceof \Illuminate\Http\Client\Response) {
+        if (! $response instanceof Response) {
             return null;
         }
 

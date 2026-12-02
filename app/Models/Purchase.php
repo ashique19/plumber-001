@@ -8,10 +8,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Purchase extends Model
 {
+    public const VAT_CATEGORIES = ['standard', 'zero', 'exempt', 'non_vat'];
+
     protected $fillable = [
         'branch_id',
         'supplier_id',
         'purchase_number',
+        'supplier_invoice_number',
+        'vat_category',
+        'vat_amount',
+        'is_vat_deductible',
         'purchased_at',
         'notes',
         'created_by_staff_user_id',
@@ -21,6 +27,8 @@ class Purchase extends Model
     {
         return [
             'purchased_at' => 'datetime',
+            'vat_amount' => 'decimal:2',
+            'is_vat_deductible' => 'boolean',
         ];
     }
 
