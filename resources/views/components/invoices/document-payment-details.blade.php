@@ -28,6 +28,7 @@
                 :label="__('invoices.payment_received_amount')"
                 name="amountReceived"
                 wire:model.blur="amountReceived"
+                :live-validate="false"
                 required
             />
             <p class="document-due-amount m-0">
