@@ -225,6 +225,8 @@ return [
     'issue_submit_short' => 'ইস্যু',
     'issue_and_print' => 'ইস্যু ও প্রিন্ট',
     'issue_and_print_short' => 'প্রিন্ট',
+    'issue_and_download' => 'ইস্যু ও ডাউনলোড',
+    'issue_and_download_short' => 'ডাউনলোড',
     'add_custom_line' => '+ কাস্টম',
     'custom_line' => 'কাস্টম লাইন',
     'custom_line_name' => 'নাম',

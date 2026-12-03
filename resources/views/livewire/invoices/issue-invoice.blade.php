@@ -18,7 +18,11 @@
             el?.classList.add('invoice-document-lines__row--flash');
             el && setTimeout(() => el.classList.remove('invoice-document-lines__row--flash'), 1600);
             el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            $el.closest('.document-create-page')?.querySelector('.invoice-add-line-search input[data-admin-search-input]')?.focus({ preventScroll: true });
+            if ($event.detail?.isCustom) {
+                el?.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])')?.focus({ preventScroll: true });
+            } else {
+                $el.closest('.document-create-page')?.querySelector('.invoice-add-line-search input[data-admin-search-input]')?.focus({ preventScroll: true });
+            }
         })"
         @document-line-merged.window="$nextTick(() => {
             const lineId = $event.detail?.lineId ?? null;
@@ -136,6 +140,9 @@
             print-target="issueAndPrint"
             :print-label="__('invoices.issue_and_print')"
             :print-short-label="__('invoices.issue_and_print_short')"
+            download-target="issueAndDownload"
+            :download-label="__('invoices.issue_and_download')"
+            :download-short-label="__('invoices.issue_and_download_short')"
         />
 
         <x-documents.create-footer
@@ -148,6 +155,9 @@
             print-target="issueAndPrint"
             :print-label="__('invoices.issue_and_print')"
             :print-short-label="__('invoices.issue_and_print_short')"
+            download-target="issueAndDownload"
+            :download-label="__('invoices.issue_and_download')"
+            :download-short-label="__('invoices.issue_and_download_short')"
         />
     </form>
 

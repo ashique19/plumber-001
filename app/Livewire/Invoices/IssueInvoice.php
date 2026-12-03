@@ -11,32 +11,31 @@ use App\Exceptions\InvoiceSigningException;
 use App\Livewire\Concerns\DispatchesToasts;
 use App\Livewire\Concerns\ManagesDocumentBuyerContact;
 use App\Livewire\Concerns\ManagesDocumentCreateChrome;
+use App\Livewire\Concerns\ManagesInvoicePaymentTerms;
 use App\Livewire\Concerns\ManagesInvoicingCatalogPicker;
 use App\Livewire\Concerns\ManagesInvoicingCustomerPicker;
-use App\Livewire\Concerns\ManagesInvoicePaymentTerms;
 use App\Livewire\Concerns\ManagesStandardBuyerCompletion;
-use App\Support\Invoicing\DocumentPaymentTerms;
 use App\Livewire\Concerns\ResolvesBusinessContext;
 use App\Livewire\Concerns\ValidatesFieldsLive;
 use App\Models\Invoice;
-use App\Support\Catalog\QuickProductCategoryOptions;
 use App\Models\Product;
 use App\Services\InvoiceIssueService;
 use App\Services\Invoicing\InvoiceDuesLedgerService;
+use App\Support\Catalog\QuickProductCategoryOptions;
 use App\Support\Customers\CustomerIdentityRules;
-use App\Support\Invoicing\StandardBuyerFieldGaps;
+use App\Support\Hub\HubFormSubmissionIdempotency;
 use App\Support\Invoicing\DocumentCreateUiSupport;
+use App\Support\Invoicing\DocumentPaymentTerms;
 use App\Support\Invoicing\InvoiceDocumentTotals;
 use App\Support\Invoicing\IssueInvoicePrefill;
 use App\Support\Invoicing\SigningFailureSanitizer;
-use App\Support\Hub\HubFormSubmissionIdempotency;
+use App\Support\Invoicing\StandardBuyerFieldGaps;
 use App\Support\Invoicing\ZatcaSubmissionStatus;
 use App\Support\StaffBranchContext;
-use App\Support\Validation\FieldValidationRules;
 use App\Support\Validation\QuickModalValidationAttributes;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -49,9 +48,9 @@ class IssueInvoice extends Component
     use DispatchesToasts;
     use ManagesDocumentBuyerContact;
     use ManagesDocumentCreateChrome;
+    use ManagesInvoicePaymentTerms;
     use ManagesInvoicingCatalogPicker;
     use ManagesInvoicingCustomerPicker;
-    use ManagesInvoicePaymentTerms;
     use ManagesStandardBuyerCompletion;
     use ResolvesBusinessContext;
     use ValidatesFieldsLive;
@@ -276,19 +275,27 @@ class IssueInvoice extends Component
         throw new \RuntimeException('Invoice issue mode is missing or invalid.');
     }
 
+    public bool $pendingDownloadAfterIssue = false;
+
     public function issue(InvoiceIssueService $issuer): void
     {
-        $this->performIssue($issuer, printAfter: false);
+        $this->performIssue($issuer, printAfter: false, downloadAfter: false);
     }
 
     public function issueAndPrint(InvoiceIssueService $issuer): void
     {
-        $this->performIssue($issuer, printAfter: true);
+        $this->performIssue($issuer, printAfter: true, downloadAfter: false);
     }
 
-    private function performIssue(InvoiceIssueService $issuer, bool $printAfter): void
+    public function issueAndDownload(InvoiceIssueService $issuer): void
+    {
+        $this->performIssue($issuer, printAfter: false, downloadAfter: true);
+    }
+
+    private function performIssue(InvoiceIssueService $issuer, bool $printAfter, bool $downloadAfter = false): void
     {
         $this->pendingPrintAfterIssue = $printAfter;
+        $this->pendingDownloadAfterIssue = $downloadAfter;
         $this->pruneEmptyDocumentLines();
         $this->hydrateCatalogLineNames();
         $this->lines = DocumentCreateUiSupport::applySharedCustomLineNames($this->lines);
@@ -306,7 +313,7 @@ class IssueInvoice extends Component
 
         try {
             $this->validate($this->rulesForMode());
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->dispatch('document-validation-failed');
 
             throw $exception;
@@ -402,7 +409,7 @@ class IssueInvoice extends Component
         if (! $forIssue) {
             try {
                 $this->validate($this->rulesForMode(relaxedDueDate: true));
-            } catch (\Illuminate\Validation\ValidationException $exception) {
+            } catch (ValidationException $exception) {
                 $this->dispatch('document-validation-failed');
 
                 throw $exception;
@@ -575,7 +582,11 @@ class IssueInvoice extends Component
 
     protected function afterStandardBuyerCompletionConfirmed(): void
     {
-        $this->performIssue(app(InvoiceIssueService::class), printAfter: $this->pendingPrintAfterIssue);
+        $this->performIssue(
+            app(InvoiceIssueService::class),
+            printAfter: $this->pendingPrintAfterIssue,
+            downloadAfter: $this->pendingDownloadAfterIssue,
+        );
     }
 
     private function redirectAfterIssue(int $invoiceId): void
@@ -586,6 +597,15 @@ class IssueInvoice extends Component
                 'layout' => 'a4',
                 'autoprint' => 1,
             ]), navigate: true);
+
+            return;
+        }
+
+        if ($this->pendingDownloadAfterIssue) {
+            $this->redirect(route('admin.invoices.pdf', [
+                'invoice' => $invoiceId,
+                'download' => 1,
+            ]), navigate: false);
 
             return;
         }

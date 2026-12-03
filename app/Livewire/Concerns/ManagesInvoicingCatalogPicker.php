@@ -4,19 +4,19 @@ namespace App\Livewire\Concerns;
 
 use App\Enums\ProductItemType;
 use App\Enums\VatZatcaCategory;
-use App\Models\Product;
 use App\Models\BusinessSetting;
+use App\Models\Product;
 use App\Models\ProductUnit;
+use App\Services\Inventory\ProductStockService;
 use App\Support\Catalog\CatalogI18n;
-use App\Support\Catalog\QuickProductCategoryOptions;
 use App\Support\Catalog\CatalogUnitsSizesSchema;
 use App\Support\Catalog\ProductCostInput;
 use App\Support\Catalog\ProductSkuGenerator;
+use App\Support\Catalog\QuickProductCategoryOptions;
+use App\Support\Inventory\ProductStockSchema;
 use App\Support\Invoicing\DocumentCatalogLineMerge;
 use App\Support\Invoicing\DocumentCreateUiSupport;
 use App\Support\Invoicing\InvoicingCatalogLookup;
-use App\Services\Inventory\ProductStockService;
-use App\Support\Inventory\ProductStockSchema;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -25,6 +25,7 @@ trait ManagesInvoicingCatalogPicker
 {
     use ManagesQuickProductFormTabs;
     use ManagesQuickProductImageUpload;
+
     /** @var array<int, string> */
     public array $catalogLineSearch = [];
 
@@ -70,9 +71,9 @@ trait ManagesInvoicingCatalogPicker
         return InvoicingCatalogLookup::pickerRows($this->catalogLineSearch[$lineIndex] ?? '');
     }
 
-  /**
-   * @return Collection<int, Product>
-   */
+    /**
+     * @return Collection<int, Product>
+     */
     public function addLineProductSearchResults(): Collection
     {
         return InvoicingCatalogLookup::productsForAddLine($this->addLineProductSearch);
@@ -384,14 +385,13 @@ trait ManagesInvoicingCatalogPicker
      *     unit_label: string
      * }>
      */
-
     public function addCustomLine(): void
     {
         $line = DocumentCreateUiSupport::decorateCustomLine($this->emptyLine());
         $this->lines[] = $line;
         $index = count($this->lines) - 1;
         $lineId = (string) ($this->lines[$index]['line_id'] ?? '');
-        $this->dispatch('document-line-added', lineId: $lineId, lineIndex: $index);
+        $this->dispatch('document-line-added', lineId: $lineId, lineIndex: $index, isCustom: true);
         $this->afterCatalogLineChanged();
     }
 

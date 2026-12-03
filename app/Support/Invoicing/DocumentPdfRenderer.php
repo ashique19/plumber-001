@@ -35,10 +35,11 @@ final class DocumentPdfRenderer
      */
     public static function render(string $html, array $context = []): string
     {
+        $footerMeta = self::extractFooterMeta($html);
         $wrapped = self::wrapHtml($html);
 
         try {
-            return self::renderWithDompdf($wrapped);
+            return self::renderWithDompdf($wrapped, $footerMeta['seller_en'], $footerMeta['seller_ar']);
         } catch (\Throwable $dompdfError) {
             Log::error('document_pdf_render_failed', array_merge($context, [
                 'dompdf_message' => $dompdfError->getMessage(),
@@ -46,6 +47,32 @@ final class DocumentPdfRenderer
 
             throw $dompdfError;
         }
+    }
+
+    /**
+     * @return array{seller_en: string, seller_ar: string}
+     */
+    private static function extractFooterMeta(string $html): array
+    {
+        $sellerEn = '';
+        $sellerAr = '';
+
+        if (preg_match('/class="[^"]*print-tpl-modern__footer-name-en[^"]*"[^>]*>(.*?)<\/div>/s', $html, $m) === 1) {
+            $sellerEn = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        } elseif (preg_match('/data-seller-en="([^"]*)"/', $html, $m) === 1) {
+            $sellerEn = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+
+        if (preg_match('/class="[^"]*print-tpl-modern__footer-name-ar[^"]*"[^>]*>(.*?)<\/div>/s', $html, $m) === 1) {
+            $sellerAr = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        } elseif (preg_match('/data-seller-ar="([^"]*)"/', $html, $m) === 1) {
+            $sellerAr = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+
+        return [
+            'seller_en' => $sellerEn,
+            'seller_ar' => $sellerAr,
+        ];
     }
 
     public static function pageCountForHtml(string $html): int
@@ -84,7 +111,7 @@ final class DocumentPdfRenderer
         return self::localizeAssetUrls($wrapped);
     }
 
-    private static function renderWithDompdf(string $wrapped): string
+    private static function renderWithDompdf(string $wrapped, string $sellerEn = '', string $sellerAr = ''): string
     {
         DocumentPdfFonts::assertReady();
 
@@ -100,7 +127,7 @@ final class DocumentPdfRenderer
         $dompdf->setCallbacks([
             [
                 'event' => 'end_document',
-                'f' => DocumentPdfPageFooter::endDocumentCallback(),
+                'f' => DocumentPdfPageFooter::endDocumentCallback($sellerEn, $sellerAr),
             ],
         ]);
         $dompdf->loadHtml($wrapped, 'UTF-8');

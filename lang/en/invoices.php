@@ -316,6 +316,8 @@ return [
     'issue_submit_short' => 'Issue',
     'issue_and_print' => 'Issue & print',
     'issue_and_print_short' => 'Print',
+    'issue_and_download' => 'Issue & download',
+    'issue_and_download_short' => 'Download',
     'add_custom_line' => '+ Custom',
     'custom_line' => 'Custom line',
     'custom_line_name' => 'Name',

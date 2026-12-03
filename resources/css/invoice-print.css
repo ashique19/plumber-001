@@ -772,8 +772,10 @@
 }
 
 .invoice-a4__table {
-    width: 100%;
+    width: calc(100% - 1px);
+    box-sizing: border-box;
     border-collapse: collapse;
+    border: 1px solid var(--inv-border);
     font-size: 8.5pt;
     margin-bottom: 12px;
 }
@@ -787,6 +789,11 @@
     border: 1px solid var(--inv-border);
     padding: 5px 6px;
     vertical-align: middle;
+}
+
+.invoice-a4__table th:last-child,
+.invoice-a4__table td:last-child {
+    border-right: 1px solid var(--inv-border);
 }
 
 .invoice-a4__table--product-lines th.col-index,

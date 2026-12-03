@@ -27,7 +27,7 @@
                 min="0"
                 :label="__('invoices.payment_received_amount')"
                 name="amountReceived"
-                wire:model.live="amountReceived"
+                wire:model.blur="amountReceived"
                 required
             />
             <p class="document-due-amount m-0">

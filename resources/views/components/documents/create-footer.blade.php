@@ -13,11 +13,15 @@
     'printLabel' => null,
     'printShortLabel' => null,
     'printTarget' => null,
+    'downloadLabel' => null,
+    'downloadShortLabel' => null,
+    'downloadTarget' => null,
 ])
 
 @php
     $previewLabel = $previewLabel ?? __('invoices.preview_document');
     $showPrint = filled($printTarget);
+    $showDownload = filled($downloadTarget);
 @endphp
 
 <footer @class(['document-create-footer', 'document-create-footer--with-print' => $showPrint]) data-testid="document-create-footer">
@@ -45,6 +49,19 @@
                 >
                     <span class="document-create-footer__label-full">{{ $printLabel ?? __('invoices.issue_and_print') }}</span>
                     <span class="document-create-footer__label-short">{{ $printShortLabel ?? __('invoices.issue_and_print_short') }}</span>
+                </x-ui.livewire-action>
+            @endif
+            @if ($showDownload)
+                <x-ui.livewire-action
+                    type="button"
+                    wire-click="{{ $downloadTarget }}"
+                    :target="$downloadTarget"
+                    :loading="$downloadTarget"
+                    class="tap-action-primary document-create-footer__download min-h-11 w-full px-4 text-sm font-semibold sm:w-auto"
+                    data-testid="issue-and-download"
+                >
+                    <span class="document-create-footer__label-full">{{ $downloadLabel ?? __('invoices.issue_and_download') }}</span>
+                    <span class="document-create-footer__label-short">{{ $downloadShortLabel ?? __('invoices.issue_and_download_short') }}</span>
                 </x-ui.livewire-action>
             @endif
             <x-ui.livewire-action

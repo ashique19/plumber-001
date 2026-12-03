@@ -10,9 +10,9 @@
         "outputSha256": "408f701687894c7db2ccd6676403c7dea1014c0dc8959a185041f4ad64deb15e"
     },
     "resources/css/app.css": {
-        "output": "assets/app-Oulm4nOI.css",
+        "output": "assets/app-BYnGHT4A.css",
         "sourceSha256": "ede9d1cb14b4b54ddf7463f049edab637ae272191996449ab292992c0f86cfb2",
-        "outputSha256": "44a8c4efac7806f5a1057706d27cf9635cbcfefd33a4719ac7e125bad3948c37"
+        "outputSha256": "9947da44c2b7a9185c57084d184a920b8fc15b6180996d849b8524f4643a77e0"
     },
     "resources/css/error-pages.css": {
         "output": "assets/error-pages-Z7snqgLZ.css",
@@ -25,9 +25,9 @@
         "outputSha256": "a9087c188747acbcc08813e0e2aa4995c3fe6bbadbcd6d29b90437aacac17203"
     },
     "resources/css/invoice-print.css": {
-        "output": "assets/invoice-print-uf6Jq_MQ.css",
-        "sourceSha256": "14809f548b75d1ade8b539b272d28353db756575d121a42677792ae3eab4a2c4",
-        "outputSha256": "f3cbb992bb052f94a286641e092aeee7b1f49a6ad84663e0d62b9cdce7466525"
+        "output": "assets/invoice-print-BbKvGz-3.css",
+        "sourceSha256": "be4f6865ca9dc3652036557db30c7293bbd2f2fabd1c1c3700f58e59956b79e7",
+        "outputSha256": "96dddcfce45d7a578bdd98db89050a467b9c0404fbc8633211ea80bc45c2e58e"
     },
     "resources/css/payments-dues-hub.css": {
         "output": "assets/payments-dues-hub-D-msWZiM.css",

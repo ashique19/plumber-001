@@ -74,16 +74,20 @@ trait ManagesInvoicePaymentTerms
         );
     }
 
+    public bool $amountReceivedManuallyEdited = false;
+
     public function updatedAmountReceived(): void
     {
+        $this->amountReceivedManuallyEdited = true;
+
         $grand = (float) ($this->previewTotals()['total_inc_vat'] ?? 0);
-        $received = max(0, min($grand, (float) $this->amountReceived));
+        $raw = trim((string) $this->amountReceived);
+        $received = $raw === '' ? 0.0 : max(0, min($grand, (float) $raw));
         $this->amountReceived = number_format($received, 2, '.', '');
 
         if (
             DocumentPaymentTerms::isImmediate($this->paymentTerms)
             && $grand > 0.009
-            && $received > 0.009
             && $received + 0.009 < $grand
         ) {
             $this->paymentTerms = DocumentPaymentTerms::defaultCreditTermCode($this->defaultBusinessPaymentTermDays());
@@ -99,6 +103,7 @@ trait ManagesInvoicePaymentTerms
         if (DocumentPaymentTerms::isImmediate($this->paymentTerms)) {
             $this->dueDate = $this->effectiveSupplyDate();
             if (! $keepReceived) {
+                $this->amountReceivedManuallyEdited = false;
                 $this->syncAmountReceivedToGrandTotal();
             }
 
@@ -113,13 +118,14 @@ trait ManagesInvoicePaymentTerms
         );
 
         if (! $keepReceived) {
+            $this->amountReceivedManuallyEdited = false;
             $this->amountReceived = number_format(0, 2, '.', '');
         }
     }
 
     protected function syncPaymentAmountsAfterTotalsChange(): void
     {
-        if (DocumentPaymentTerms::isImmediate($this->paymentTerms)) {
+        if (DocumentPaymentTerms::isImmediate($this->paymentTerms) && ! $this->amountReceivedManuallyEdited) {
             $this->syncAmountReceivedToGrandTotal();
         }
 

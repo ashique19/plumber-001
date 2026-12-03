@@ -235,6 +235,8 @@ return [
     'issue_submit_short' => 'إصدار',
     'issue_and_print' => 'إصدار وطباعة',
     'issue_and_print_short' => 'طباعة',
+    'issue_and_download' => 'إصدار وتنزيل',
+    'issue_and_download_short' => 'تنزيل',
     'add_custom_line' => '+ مخصص',
     'custom_line' => 'بند مخصص',
     'custom_line_name' => 'الاسم',
