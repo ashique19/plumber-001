@@ -55,9 +55,9 @@ it('renders arabic admin nav labels when locale is ar', function () {
         ->and($html)->toContain('dir="rtl"', false);
 });
 
-it('does not render customers link in admin sidebar', function () {
+it('renders customers link in admin sidebar', function () {
     $html = $this->get(route('admin.dashboard', ['locale' => 'en']))->assertOk()->getContent();
 
-    expect($html)->not->toContain(__('admin_nav.items.customers', [], 'en'))
-        ->and($html)->not->toContain(route('admin.customers', ['locale' => 'en']));
+    expect($html)->toContain(__('admin_nav.items.customers', [], 'en'))
+        ->and($html)->toContain(route('admin.customers'));
 });
