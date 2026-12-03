@@ -82,8 +82,15 @@ trait ManagesInvoicePaymentTerms
 
         $grand = (float) ($this->previewTotals()['total_inc_vat'] ?? 0);
         $raw = trim((string) $this->amountReceived);
-        $received = $raw === '' ? 0.0 : max(0, min($grand, (float) $raw));
-        $this->amountReceived = number_format($received, 2, '.', '');
+        $received = $raw === '' ? 0.0 : (float) $raw;
+
+        if ($received < 0) {
+            $received = 0.0;
+            $this->amountReceived = '0';
+        } elseif ($grand > 0 && $received > $grand) {
+            $received = $grand;
+            $this->amountReceived = (string) round($grand, 2);
+        }
 
         if (
             DocumentPaymentTerms::isImmediate($this->paymentTerms)

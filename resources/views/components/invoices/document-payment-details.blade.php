@@ -23,8 +23,8 @@
                 @endforeach
             </x-field.select>
             <x-field.money
-                step="0.01"
-                min="0"
+                type="text"
+                inputmode="decimal"
                 :label="__('invoices.payment_received_amount')"
                 name="amountReceived"
                 wire:model.blur="amountReceived"
