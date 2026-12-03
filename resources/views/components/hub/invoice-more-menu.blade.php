@@ -84,6 +84,24 @@
                         <span>{{ __('invoices.action_preview_draft') }}</span>
                     </a>
                 @endif
+                @if (($actions['print'] ?? false) && filled($printUrl))
+                    <button
+                        type="button"
+                        class="hub-doc-table__more-item"
+                        role="menuitem"
+                        data-admin-print-open
+                        data-print-src="{{ $printUrl }}"
+                        @if ($printA4Url) data-print-a4="{{ $printA4Url }}" @endif
+                        @if ($printCashUrl) data-print-cash="{{ $printCashUrl }}" @endif
+                        data-print-can-download="0"
+                        data-print-layout="{{ $printLayout }}"
+                        data-print-back="{{ $printBackUrl }}"
+                        data-testid="hub-row-action-print"
+                    >
+                        <x-hub.action-icon icon="print" />
+                        <span>{{ __('invoices.action_print') }}</span>
+                    </button>
+                @endif
                 @if ($hasDraftSecondary)
                     <div class="hub-doc-table__more-divider" role="separator"></div>
                 @endif
@@ -160,23 +178,6 @@
                         <x-hub.action-icon icon="download" />
                         <span>{{ __('invoices.action_download_pdf') }}</span>
                     </a>
-                    <button
-                        type="button"
-                        class="hub-doc-table__more-item"
-                        role="menuitem"
-                        data-admin-print-open
-                        data-print-src="{{ $printUrl }}"
-                        @if ($printA4Url) data-print-a4="{{ $printA4Url }}" @endif
-                        @if ($printCashUrl) data-print-cash="{{ $printCashUrl }}" @endif
-                        @if ($downloadUrl) data-print-pdf="{{ $downloadUrl }}" @endif
-                        data-print-can-download="{{ filled($downloadUrl) ? '1' : '0' }}"
-                        data-print-layout="{{ $printLayout }}"
-                        data-print-back="{{ $printBackUrl }}"
-                        data-testid="hub-row-action-print"
-                    >
-                        <x-hub.action-icon icon="print" />
-                        <span>{{ __('invoices.action_print') }}</span>
-                    </button>
                 @elseif ($actions['awaiting_clearance'] ?? false)
                     <span
                         class="hub-doc-table__more-item hub-doc-table__more-item--disabled"
@@ -188,16 +189,25 @@
                         <x-hub.action-icon icon="download" />
                         <span>{{ __('invoices.action_download_pdf') }}</span>
                     </span>
-                    <span
-                        class="hub-doc-table__more-item hub-doc-table__more-item--disabled"
+                @endif
+                @if (($actions['print'] ?? false) && filled($printUrl))
+                    <button
+                        type="button"
+                        class="hub-doc-table__more-item"
                         role="menuitem"
-                        aria-disabled="true"
-                        title="{{ __('invoices.pdf_available_after_clearance') }}"
-                        data-testid="hub-row-action-print-disabled"
+                        data-admin-print-open
+                        data-print-src="{{ $printUrl }}"
+                        @if ($printA4Url) data-print-a4="{{ $printA4Url }}" @endif
+                        @if ($printCashUrl) data-print-cash="{{ $printCashUrl }}" @endif
+                        @if ($viewPdfUrl) data-print-pdf="{{ $viewPdfUrl }}" @endif
+                        data-print-can-download="{{ (bool) ($actions['download'] ?? false) && filled($viewPdfUrl) ? '1' : '0' }}"
+                        data-print-layout="{{ $printLayout }}"
+                        data-print-back="{{ $printBackUrl }}"
+                        data-testid="hub-row-action-print"
                     >
                         <x-hub.action-icon icon="print" />
                         <span>{{ __('invoices.action_print') }}</span>
-                    </span>
+                    </button>
                 @endif
                 @if ($hasIssuedPrimary && $hasIssuedSecondary)
                     <div class="hub-doc-table__more-divider" role="separator"></div>

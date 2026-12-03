@@ -87,7 +87,7 @@ final class HubInvoiceRowActions
             'preview_draft_url' => HubInvoiceDraftLifecycle::previewUrl($invoice),
             'authorize_draft' => HubInvoiceDraftLifecycle::canAuthorize($actor, $invoice),
             'download' => $canPrint,
-            'print' => $canPrint,
+            'print' => true,
             'awaiting_clearance' => $awaiting && ! $canPrint,
             'record_payment' => self::canRecordPayment($invoice, $dueAmount),
             'delete_draft' => self::canDeleteDraft($invoice),

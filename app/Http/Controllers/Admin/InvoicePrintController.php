@@ -7,14 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\BusinessSetting;
 use App\Models\Invoice;
 use App\Models\PosOrder;
-use App\Support\EnabledLocales;
-use App\Support\Invoicing\InvoicePrintPresenter;
-use App\Support\Invoicing\PrintQrPng;
-use App\Support\Invoicing\PrintTemplateResolver;
 use App\Support\Hub\HubInvoiceRowActions;
 use App\Support\Hub\HubInvoiceZatcaResubmitCopy;
 use App\Support\Hub\HubInvoiceZatcaTab;
+use App\Support\Invoicing\InvoicePrintPresenter;
+use App\Support\Invoicing\PrintBodyLocale;
+use App\Support\Invoicing\PrintQrPng;
 use App\Support\Invoicing\PrintScreenBackUrl;
+use App\Support\Invoicing\PrintTemplateResolver;
 use App\Support\Invoicing\ZatcaResponseDisplay;
 use App\Support\Invoicing\ZatcaSubmissionStatus;
 use Illuminate\Http\RedirectResponse;
@@ -25,13 +25,8 @@ class InvoicePrintController extends Controller
 {
     public function __invoke(Request $request, Invoice $invoice): View|RedirectResponse
     {
-        $previewDraft = $request->boolean('preview')
-            && auth('staff')->user()?->can('invoices.issue');
-
-        abort_unless($invoice->isIssued() || $previewDraft, 404);
-
         $business = BusinessSetting::singleton();
-        $locale = \App\Support\Invoicing\PrintBodyLocale::resolveFromRequest($request->query('locale'));
+        $locale = PrintBodyLocale::resolveFromRequest($request->query('locale'));
         app()->setLocale($locale);
 
         $isStandardDocument = $invoice->document_type === InvoiceDocumentType::Standard;
@@ -80,7 +75,7 @@ class InvoicePrintController extends Controller
             }
         }
 
-        $receiptUrl = $order !== null
+        $receiptUrl = (! $isStandardDocument && $order !== null)
             ? route('admin.pos.receipt', array_merge([$order], $baseParams, ['layout' => 'receipt']))
             : null;
 
@@ -107,7 +102,7 @@ class InvoicePrintController extends Controller
             'zatcaResponseDisplay' => ZatcaResponseDisplay::forInvoice($invoice),
         ];
 
-        if ($layout === 'cash') {
+        if ($layout === 'cash' && ! $isStandardDocument) {
             return view('admin.invoices.print-cash', array_merge($shared, [
                 'cashUrl' => null,
                 'a4Url' => $printRoute('a4'),
@@ -118,7 +113,7 @@ class InvoicePrintController extends Controller
         $template = PrintTemplateResolver::forInvoice($business, $request)->value;
 
         return view("print.invoices.{$template}", array_merge($shared, [
-            'cashUrl' => $printRoute('cash'),
+            'cashUrl' => $isStandardDocument ? null : $printRoute('cash'),
             'a4Url' => null,
         ]));
     }
