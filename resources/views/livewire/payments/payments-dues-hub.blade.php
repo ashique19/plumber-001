@@ -246,7 +246,7 @@
                         @endif
 
                         <x-field.input type="date" :label="__('payments.paid_on')" name="paidOn" wire:model="paidOn" />
-                        <x-field.input type="number" step="0.01" min="0.01" :label="__('payments.amount')" name="paymentAmount" wire:model="paymentAmount" />
+                        <x-field.input type="text" inputmode="decimal" :label="__('payments.amount')" name="paymentAmount" wire:model="paymentAmount" :live-validate="false" />
                         <x-field.select :label="__('payments.method.label')" name="paymentMethod" wire:model="paymentMethod">
                             <option value="cash">{{ __('payments.method.cash') }}</option>
                             <option value="bank">{{ __('payments.method.bank') }}</option>
