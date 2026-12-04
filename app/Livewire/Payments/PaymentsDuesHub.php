@@ -86,7 +86,6 @@ class PaymentsDuesHub extends Component
         $this->paymentSubmissionToken = (string) Str::uuid();
         $this->forRetention = false;
         $this->paymentAmount = '';
-        $this->prefillPaymentAmount(app(InvoiceDuesLedgerService::class));
     }
 
     public function prepareRecordPayment(int $invoiceId): void
@@ -203,10 +202,6 @@ class PaymentsDuesHub extends Component
             } catch (\InvalidArgumentException) {
                 $this->customerKey = '';
             }
-        }
-
-        if ($this->selectedInvoiceId !== null && $this->paymentAmount === '') {
-            $this->prefillPaymentAmount($ledger);
         }
 
         $invoicePicklist = Invoice::query()

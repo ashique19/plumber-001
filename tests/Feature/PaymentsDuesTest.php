@@ -119,7 +119,7 @@ it('highlights selected customer and renders statement invoice hub actions', fun
         ->assertSeeHtml('data-testid="hub-invoice-row-actions"')
         ->call('prepareRecordPayment', $invoice->id)
         ->assertSet('selectedInvoiceId', $invoice->id)
-        ->assertSet('paymentAmount', '1150');
+        ->assertSet('paymentAmount', '');
 });
 
 it('lists customer outstanding and records payment via livewire', function () {

@@ -232,21 +232,87 @@
                     <x-admin.hub-pager :paginator="$invoicePicklist" />
                 </div>
 
-                <form wire:submit="recordPayment">
+                <form
+                    wire:submit="recordPayment"
+                    class="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 shadow-sm"
+                    x-data="{
+                        principalDue: {{ (float) ($selectedBalance['principal_outstanding'] ?? 0) }},
+                        retentionDue: {{ (float) ($selectedBalance['retention_outstanding'] ?? 0) }},
+                        forRetention: $wire.entangle('forRetention'),
+                        amount: $wire.entangle('paymentAmount'),
+                        get activeDue() {
+                            return this.forRetention ? this.retentionDue : this.principalDue;
+                        },
+                        get entered() {
+                            const n = parseFloat(String(this.amount ?? '').replace(/,/g, ''));
+                            return Number.isFinite(n) && n > 0 ? n : 0;
+                        },
+                        get remaining() {
+                            return Math.max(0, this.activeDue - this.entered);
+                        },
+                        fmt(v) {
+                            return Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        },
+                    }"
+                    x-effect="principalDue = {{ (float) ($selectedBalance['principal_outstanding'] ?? 0) }}; retentionDue = {{ (float) ($selectedBalance['retention_outstanding'] ?? 0) }};"
+                >
                     <div class="grid gap-4 md:grid-cols-2">
                         @if ($selectedBalance)
-                            <div class="col-span-full rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/50 p-3 text-xs">
-                                <dl class="payments-dues-invoice-balance">
-                                    <dt>{{ __('payments.due_now') }}</dt>
-                                    <dd><x-payments.dues-amount :amount="$selectedBalance['principal_outstanding']" class="font-semibold" /></dd>
-                                    <dt>{{ __('payments.retention_due') }}</dt>
-                                    <dd><x-payments.dues-amount :amount="$selectedBalance['retention_outstanding']" class="font-semibold text-amber-800" /></dd>
-                                </dl>
+                            <div class="col-span-full grid grid-cols-3 gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)]/60 p-3 text-xs" data-testid="payments-dues-live-summary">
+                                <div>
+                                    <div class="text-[var(--app-muted)]">{{ __('payments.due_now') }}</div>
+                                    <div class="mt-0.5 text-sm font-semibold tabular-nums" x-text="fmt(activeDue) + ' SAR'">
+                                        {{ number_format((float) $selectedBalance['principal_outstanding'], 2) }} SAR
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-[var(--app-muted)]">{{ __('payments.amount') }}</div>
+                                    <div class="mt-0.5 text-sm font-semibold tabular-nums text-[var(--app-accent)]" x-text="fmt(entered) + ' SAR'">0.00 SAR</div>
+                                </div>
+                                <div>
+                                    <div class="text-[var(--app-muted)]">Remaining Due</div>
+                                    <div
+                                        class="mt-0.5 text-sm font-bold tabular-nums"
+                                        :class="remaining <= 0.005 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'"
+                                        x-text="fmt(remaining) + ' SAR'"
+                                    >
+                                        {{ number_format((float) $selectedBalance['principal_outstanding'], 2) }} SAR
+                                    </div>
+                                </div>
+                                @if ($selectedBalance['retention_outstanding'] > 0)
+                                    <div class="col-span-full border-t border-[var(--app-border)] pt-2 text-[var(--app-muted)]">
+                                        {{ __('payments.retention_due') }}:
+                                        <span class="font-semibold text-amber-800 dark:text-amber-400 tabular-nums">{{ number_format((float) $selectedBalance['retention_outstanding'], 2) }} SAR</span>
+                                    </div>
+                                @endif
                             </div>
                         @endif
 
                         <x-field.input type="date" :label="__('payments.paid_on')" name="paidOn" wire:model="paidOn" />
-                        <x-field.input type="text" inputmode="decimal" :label="__('payments.amount')" name="paymentAmount" wire:model="paymentAmount" :live-validate="false" />
+
+                        <div class="space-y-1">
+                            <x-field.input
+                                type="text"
+                                inputmode="decimal"
+                                placeholder="0.00"
+                                :label="__('payments.amount')"
+                                name="paymentAmount"
+                                wire:model="paymentAmount"
+                                :live-validate="false"
+                            />
+                            @if ($selectedBalance)
+                                <div class="flex justify-end">
+                                    <button
+                                        type="button"
+                                        class="text-xs font-medium text-[var(--app-accent)] hover:underline"
+                                        x-on:click="amount = activeDue > 0 ? String(Number(activeDue.toFixed(2))) : ''"
+                                    >
+                                        Fill full due
+                                    </button>
+                                </div>
+                            @endif
+                        </div>
+
                         <x-field.select :label="__('payments.method.label')" name="paymentMethod" wire:model="paymentMethod">
                             <option value="cash">{{ __('payments.method.cash') }}</option>
                             <option value="bank">{{ __('payments.method.bank') }}</option>
