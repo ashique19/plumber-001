@@ -11,7 +11,7 @@ test.describe('customer edit modal', () => {
         await page.goto(adminPath('/admin/customers', 'bn'));
         await page.waitForLoadState('networkidle');
 
-        await page.locator('[data-testid="customers-table"] button', { hasText: /সম্পাদনা|Edit|تعديل/i }).first().click();
+        await page.locator('[data-testid="customers-table"] button', { hasText: /এডিট|সম্পাদনা|Edit|تعديل/i }).first().click();
         await expect(page.locator('[data-testid="customer-modal"]')).toBeVisible();
         await expect(page.locator('[data-testid="customer-identity-fields"]')).toBeVisible();
         await expect(page.locator('input#customerLegalNameEn, input#customerLegalNameAr').first()).toBeVisible();

@@ -27,5 +27,5 @@ it('renders document create typography hooks for bn invoice issue', function () 
 it('uses shorter bangla document number pending copy', function () {
     app()->setLocale('bn');
 
-    expect(__('invoices.document_number_pending'))->toBe('সংরক্ষণের পর');
+    expect(__('invoices.document_number_pending'))->toBe('সেভের পর');
 });
